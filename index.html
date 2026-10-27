@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kota Arunika | Simulasi Kesiapsiagaan Bencana</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17253b;--text:#eef4ff;--muted:#a9b8cf;--accent:#ffbf69;--accent2:#6ee7c3;--danger:#ff8d8d;--line:#2b3b54}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2a42 0,#0b1220 58%);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:auto;padding:22px 16px 50px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#ffbf69,#f08a4b);display:grid;place-items:center;color:#152033;font-size:25px;font-weight:900;box-shadow:0 8px 25px #0004}
+.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:11px}.brand h1{font-size:21px;margin:0;line-height:1.2}.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.pill{border:1px solid var(--line);padding:7px 11px;border-radius:999px;color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.card{background:linear-gradient(180deg,#142137f5,#101a2bf5);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 45px #0002}
+.hero{min-height:230px;background:linear-gradient(120deg,#182d43dd,#152238ee),radial-gradient(circle at 85% 20%,#287a77,transparent 38%);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-22px;bottom:-65px;width:240px;height:200px;border:2px solid #6ee7c322;border-radius:50%;box-shadow:0 0 0 22px #6ee7c311,0 0 0 44px #6ee7c309}
+.kicker{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+h2{font-size:clamp(24px,4vw,34px);line-height:1.18;margin:8px 0 14px}h3{margin:0 0 8px;font-size:18px}
+p{color:#d5dfef;margin:0 0 13px}.muted{color:var(--muted)}.hero .intro{max-width:650px;font-size:17px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.primary{background:var(--accent);color:#172033}.choice{width:100%;text-align:left;background:#1a2a41;color:var(--text);border:1px solid #344760;margin-top:10px;padding:15px 16px}.choice:hover{border-color:var(--accent)}.choice strong{display:block;margin-bottom:3px}.choice span{font-weight:400;color:#b9c8dc;font-size:14px;display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.secondary{background:#24344c;color:var(--text);border:1px solid #3a4d67}
+.sidebar{display:grid;gap:14px}.stat-card{padding:17px}.stat-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:5px}.stat-head span:last-child{font-weight:800;color:#fff}.bar{height:7px;background:#26364c;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px;transition:width .3s}.ptr{background:#72b7ff}.rrd{background:#6ee7c3}.buf{background:#ffbf69}.cas{background:#ff8d8d}.small{font-size:12px;color:var(--muted)}.log{padding:17px}.log ul{padding-left:18px;margin:7px 0 0;color:var(--muted);font-size:13px}.log li{margin-bottom:5px}.notice{padding:12px 14px;border-radius:12px;background:#20364a;border:1px solid #31516a;color:#dceafa;font-size:13px;margin-top:15px}.ending{border-color:#6ee7c355}.hidden{display:none!important}.footer{text-align:center;color:#71829c;font-size:12px;margin-top:22px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr}.log{grid-column:1/-1}.card{padding:19px}.hero{min-height:0}.brand h1{font-size:18px}}
+@media(max-width:430px){.sidebar{grid-template-columns:1fr}.log{grid-column:auto}.pill{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo">KA</div><div><div class="eyebrow">Interactive crisis simulator</div><h1>Kota Arunika</h1><p>Simulasi Tata Kelola Kesiapsiagaan Bencana</p></div></div>
+  <div class="pill">MODE CERITA · BERBASIS PILIHAN</div>
+</header>
+<div class="layout">
+<main>
+<section id="start" class="card hero">
+  <div class="kicker">Misi dimulai</div>
+  <h2>Satu kota. Banyak keputusan. Dampak nyata.</h2>
+  <p class="intro">Hujan ekstrem mengancam Kota Arunika. Sebagai Kepala Tim Komando, kamu harus mengatur kesiapan, menyampaikan peringatan, melindungi warga, dan menentukan arah pemulihan.</p>
+  <p>Setiap pilihan mengubah indikator kota. Tidak ada keputusan yang sepenuhnya gratis: pikirkan keselamatan, ketahanan, anggaran, dan kepercayaan publik.</p>
+  <button class="btn primary" onclick="begin()">Mulai Simulasi →</button>
+  <div class="notice">⏱️ 5–10 menit · Simulasi edukatif · Progres sesi ini tersimpan selama halaman tetap terbuka.</div>
+</section>
+<section id="scene" class="card hidden" aria-live="polite">
+  <div class="kicker" id="phase">FASE 1</div>
+  <h2 id="title"></h2>
+  <div id="story"></div>
+  <div id="choices"></div>
+  <div id="feedback" class="notice hidden"></div>
+  <div class="actions"><button id="continue" class="btn primary hidden" onclick="nextScene()">Lanjutkan →</button><button class="btn secondary" onclick="showConfirm()">Mulai Ulang</button></div>
+</section>
+<section id="ending" class="card ending hidden" aria-live="polite">
+  <div class="kicker">Simulasi selesai</div><h2 id="endTitle"></h2><div id="endText"></div>
+  <h3>Evaluasi akhir kota</h3><p id="assessment"></p>
+  <div class="notice" id="endAdvice"></div>
+  <div class="actions"><button class="btn primary" onclick="restart()">↻ Mainkan Kembali</button><button class="btn secondary" onclick="downloadSummary()">Simpan Ringkasan (.txt)</button></div>
+</section>
+</main>
+<aside class="sidebar">
+  <section class="card stat-card">
+    <h3>📊 Kondisi Kota</h3><p class="small">Nilai bergerak dari 0 sampai 100.</p>
+    <div class="stat-head"><span>PTR · Kepercayaan publik</span><span id="PTRn">55</span></div><div class="bar"><div id="PTRb" class="fill ptr" style="width:55%"></div></div>
+    <div class="stat-head" style="margin-top:13px"><span>RRD · Ketahanan bencana</span><span id="RRDn">50</span></div><div class="bar"><div id="RRDb" class="fill rrd" style="width:50%"></div></div>
+    <div class="stat-head" style="margin-top:13px"><span>BUF · Anggaran/sumber daya</span><span id="BUFn">65</span></div><div class="bar"><div id="BUFb" class="fill buf" style="width:65%"></div></div>
+    <div class="stat-head" style="margin-top:13px"><span>CAS · Keselamatan warga</span><span id="CASn">60</span></div><div class="bar"><div id="CASb" class="fill cas" style="width:60%"></div></div>
+  </section>
+  <section class="card log"><h3>🗂️ Catatan Komando</h3><p class="small">Keputusan yang telah diambil.</p><ul id="history"><li>Belum ada keputusan.</li></ul></section>
+</aside>
+</div>
+<div class="footer">Kota Arunika · Prototipe pembelajaran tata kelola krisis · Bukan panduan respons darurat nyata</div>
+</div>
+<script>
+const initial={PTR:55,RRD:50,BUF:65,CAS:60};
+let s={...initial}, step=0, history=[], selected=null, ending=null;
+const scenes=[
+{phase:"FASE 1 · PRA-BENCANA",title:"Hujan ekstrem masuk dalam prakiraan",story:"Badan meteorologi memperkirakan hujan lebat dalam 48 jam. Beberapa wilayah bantaran sungai rawan banjir, tetapi anggaran kesiapsiagaan terbatas. Tim meminta arahan pertama.",choices:[
+{title:"A. Periksa jalur evakuasi dan siapkan tempat pengungsian",desc:"Biaya sedang, kesiapan meningkat sebelum keadaan memburuk.",effect:{RRD:12,BUF:-8,CAS:4,PTR:3},result:"Tim memeriksa rute, logistik dasar, dan kapasitas tempat pengungsian. Persiapan menghabiskan anggaran, tetapi kota lebih siap."},
+{title:"B. Simpan anggaran untuk kebutuhan saat bencana terjadi",desc:"Hemat sekarang, namun persiapan awal menjadi terbatas.",effect:{BUF:8,RRD:-7,CAS:-3,PTR:-2},result:"Dana tersimpan, tetapi beberapa jalur dan kebutuhan pengungsian belum diperiksa. Waktu persiapan semakin sempit."},
+{title:"C. Ajak warga dan relawan memetakan wilayah rentan",desc:"Menguatkan partisipasi dan informasi lokal.",effect:{PTR:9,RRD:5,BUF:-3,CAS:2},result:"Relawan membantu memetakan warga rentan dan jalur aman. Koordinasi warga membaik dengan biaya yang relatif kecil."}]},
+{phase:"FASE 2 · PERINGATAN DINI",title:"Air sungai mulai naik",story:"Hujan turun lebih cepat dari perkiraan. Sensor menunjukkan kenaikan muka air, sementara sebagian warga belum yakin bahwa mereka perlu bersiap. Informasi yang simpang siur mulai beredar.",choices:[
+{title:"A. Keluarkan peringatan resmi dengan instruksi yang jelas",desc:"Gunakan kanal resmi, pengeras suara, dan ketua lingkungan.",effect:{PTR:7,RRD:5,BUF:-4,CAS:7},result:"Pesan yang konsisten membantu warga memahami tingkat risiko, lokasi aman, dan langkah berikutnya."},
+{title:"B. Tunggu konfirmasi tambahan sebelum mengumumkan",desc:"Mengurangi risiko alarm palsu, tetapi waktu makin sedikit.",effect:{PTR:-5,RRD:-3,BUF:2,CAS:-8},result:"Data tambahan datang, tetapi keterlambatan membuat sebagian warga kehilangan waktu untuk bersiap."},
+{title:"C. Minta tiap wilayah mengumumkan informasi sendiri",desc:"Informasi menyebar cepat, tetapi pesan berpotensi berbeda.",effect:{PTR:-4,RRD:1,BUF:0,CAS:2},result:"Peringatan tersebar luas, namun beberapa wilayah menerima instruksi yang berbeda dan menimbulkan kebingungan."}]},
+{phase:"FASE 3 · TANGGAP DARURAT",title:"Banjir mencapai permukiman",story:"Air mulai memasuki beberapa rumah. Tim menerima laporan lansia, anak-anak, penyandang disabilitas, dan warga yang membutuhkan bantuan evakuasi. Kendaraan dan personel terbatas.",choices:[
+{title:"A. Prioritaskan kelompok rentan dan wilayah dengan risiko tertinggi",desc:"Gunakan data lapangan untuk menentukan urutan bantuan.",effect:{CAS:15,RRD:5,PTR:5,BUF:-8},result:"Tim mengutamakan warga yang paling membutuhkan bantuan. Beberapa proses membutuhkan waktu, tetapi evakuasi lebih terarah dan adil."},
+{title:"B. Bagi armada secara merata ke seluruh wilayah",desc:"Semua wilayah menerima kendaraan, tetapi kebutuhan khusus sulit dipenuhi.",effect:{CAS:5,RRD:-10,PTR:-5,BUF:-3},result:"Setiap wilayah mendapat armada, tetapi pembagian rata membuat sejumlah lokasi berisiko tinggi tidak mendapat bantuan yang cukup cepat."},
+{title:"C. Fokus dahulu pada jalan utama agar akses logistik terbuka",desc:"Membantu mobilisasi bantuan, dengan risiko warga di lokasi terpencil menunggu.",effect:{RRD:8,BUF:-5,CAS:-3,PTR:1},result:"Akses logistik membaik dan distribusi bantuan lebih mudah. Namun, beberapa permukiman terpencil masih menunggu evakuasi."}]},
+{phase:"FASE 4 · EVALUASI & PEMULIHAN",title:"Air mulai surut, pemulihan harus diputuskan",story:"Banjir berangsur surut. Warga membutuhkan tempat tinggal, layanan kesehatan, air bersih, dan kepastian kapan bisa pulang. Pemerintah kota harus memilih strategi pemulihan.",choices:[
+{title:"A. Bangun kembali dengan standar lebih aman",desc:"Perbaiki drainase, evaluasi tata ruang, dan libatkan warga dalam pemulihan.",effect:{RRD:20,BUF:-15,PTR:5,CAS:5},ending:"A",result:"Pemulihan membutuhkan biaya dan waktu lebih besar. Namun, evaluasi risiko dan perbaikan sistem membuat kota lebih siap menghadapi ancaman berikutnya."},
+{title:"B. Pulihkan layanan dan aktivitas secepat mungkin",desc:"Utamakan pembukaan layanan, dengan perbaikan risiko dilakukan bertahap.",effect:{RRD:-10,BUF:-5,PTR:15,CAS:2},ending:"B",result:"Layanan dan aktivitas warga pulih lebih cepat. Namun, sebagian kelemahan infrastruktur dan mitigasi masih perlu ditangani."},
+{title:"C. Tunda keputusan besar sambil mengaudit kerusakan",desc:"Perkuat data sebelum mengalokasikan anggaran pemulihan.",effect:{RRD:7,BUF:3,PTR:-3,CAS:0},ending:"B",result:"Audit membantu memperjelas kebutuhan, tetapi warga menunggu lebih lama untuk kepastian pemulihan. Tantangan utama berikutnya adalah mempercepat tindak lanjut."}]}
+];
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function updateStats(){for(const k of Object.keys(s)){document.getElementById(k+"n").textContent=s[k];document.getElementById(k+"b").style.width=s[k]+"%"}}
+function begin(){s={...initial};step=0;history=[];selected=null;ending=null;document.getElementById("start").classList.add("hidden");document.getElementById("ending").classList.add("hidden");document.getElementById("scene").classList.remove("hidden");renderScene();updateStats();renderHistory()}
+function renderScene(){const x=scenes[step];document.getElementById("phase").textContent=x.phase;document.getElementById("title").textContent=x.title;document.getElementById("story").innerHTML="<p>"+x.story+"</p>";const box=document.getElementById("choices");box.innerHTML="";document.getElementById("feedback").classList.add("hidden");document.getElementById("continue").classList.add("hidden");x.choices.forEach((c,i)=>{const b=document.createElement("button");b.className="btn choice";b.innerHTML="<strong>"+c.title+"</strong><span>"+c.desc+"</span>";b.onclick=()=>choose(i);box.appendChild(b)})}
+function choose(i){if(selected!==null)return;selected=i;const x=scenes[step],c=x.choices[i];for(const k in c.effect)s[k]=clamp(s[k]+c.effect[k]);history.push({phase:x.phase,choice:c.title});updateStats();renderHistory();document.querySelectorAll("#choices button").forEach((b,j)=>{b.disabled=true;b.style.opacity=j===i?"1":".48";b.style.cursor="default"});const f=document.getElementById("feedback");f.textContent="Dampak keputusan: "+c.result;f.classList.remove("hidden");document.getElementById("continue").classList.remove("hidden");document.getElementById("continue").textContent=step===3?"Lihat Hasil Akhir →":"Lanjutkan →";ending=c.ending||null}
+function nextScene(){if(selected===null)return;if(step<3){step++;selected=null;renderScene()}else showEnding()}
+function renderHistory(){const ul=document.getElementById("history");ul.innerHTML="";if(!history.length){ul.innerHTML="<li>Belum ada keputusan.</li>";return}history.forEach(h=>{const li=document.createElement("li");li.textContent=h.phase.split(" · ")[0]+": "+h.choice.replace(/^[A-C]\. /,"");ul.appendChild(li)})}
+function showEnding(){document.getElementById("scene").classList.add("hidden");const e=document.getElementById("ending");e.classList.remove("hidden");const robust=s.RRD>=55&&s.CAS>=55&&s.PTR>=45;const a=ending==="A"&&s.RRD>=40;document.getElementById("endTitle").textContent=a?"Ending A · Kota Lebih Tangguh":"Ending B · Pemulihan dengan Tantangan";document.getElementById("endText").innerHTML=a?"<p>Kota Arunika memilih pemulihan yang lebih aman. Investasi hari ini memberi fondasi lebih kuat untuk menghadapi risiko di masa depan.</p>":"<p>Kota Arunika mulai pulih, tetapi beberapa tantangan masih tersisa. Pemerintah perlu menjaga kepercayaan publik dan melanjutkan perbaikan ketahanan kota.</p>";let grade=robust?"relatif tangguh":(s.CAS<35?"masih menghadapi risiko keselamatan tinggi":"berada dalam tahap pemulihan yang menantang");document.getElementById("assessment").textContent="Secara keseluruhan, kondisi Kota Arunika "+grade+". Keselamatan warga (CAS): "+s.CAS+"/100; ketahanan (RRD): "+s.RRD+"/100; kepercayaan publik (PTR): "+s.PTR+"/100; sumber daya (BUF): "+s.BUF+"/100.";document.getElementById("endAdvice").textContent=s.BUF<20?"Catatan evaluasi: ruang anggaran sangat terbatas. Prioritaskan kebutuhan mendesak, transparansi alokasi, dan dukungan lintas pihak.":s.CAS<45?"Catatan evaluasi: keselamatan warga masih perlu diperkuat. Tinjau kembali evakuasi kelompok rentan, akses bantuan, dan komunikasi risiko.":"Catatan evaluasi: lanjutkan latihan berkala, pemutakhiran data kelompok rentan, dan evaluasi terbuka bersama masyarakat."; }
+function showConfirm(){if(confirm("Mulai ulang simulasi? Semua keputusan pada sesi ini akan dihapus."))restart()}
+function restart(){document.getElementById("ending").classList.add("hidden");document.getElementById("scene").classList.add("hidden");document.getElementById("start").classList.remove("hidden");s={...initial};step=0;history=[];selected=null;ending=null;updateStats();renderHistory()}
+function downloadSummary(){let t="KOTA ARUNIKA — RINGKASAN SIMULASI\n\nKeputusan:\n"+history.map((h,i)=>(i+1)+". "+h.phase+"\n   "+h.choice).join("\n")+"\n\nIndikator akhir:\n"+Object.entries(s).map(([k,v])=>k+": "+v+"/100").join("\n")+"\n\nHasil: "+document.getElementById("endTitle").textContent+"\n\nCatatan: Simulasi edukatif, bukan panduan respons darurat nyata.";const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Ringkasan_Kota_Arunika.txt";a.click();URL.revokeObjectURL(url)}
+updateStats();renderHistory();
+</script>
+</body>
+</html>
