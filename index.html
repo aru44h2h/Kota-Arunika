@@ -213,7 +213,25 @@ function renderScene(){
     box.appendChild(b);
   });
 }
-function choose(i){if(selected!==null)return;selected=i;const x=scenes[step],c=x.choices[i];for(const k in c.effect)s[k]=clamp(s[k]+c.effect[k]);history.push({phase:x.phase,choice:c.title});updateStats();renderHistory();document.querySelectorAll("#choices button").forEach((b,j)=>{b.disabled=true;b.style.borderColor=j===i?"var(--accent2)":"";b.style.cursor="default"});const f=document.getElementById("feedback");f.textContent="Dampak keputusan: "+c.result;f.classList.remove("hidden");document.getElementById("continue").classList.remove("hidden");document.getElementById("continue").textContent=step===3?"Lihat Hasil Akhir →":"Lanjutkan →";ending=c.ending||null}
+function choose(i){
+  selected=i;
+  const x=scenes[step],c=x.choices[i];
+
+  document.querySelectorAll("#choices button").forEach((b,j)=>{
+    b.disabled=false;
+    b.style.borderColor=j===i?"var(--accent2)":"";
+  });
+
+  const f=document.getElementById("feedback");
+  f.textContent="Pilihan sementara: "+c.result;
+  f.classList.remove("hidden");
+
+  const btn=document.getElementById("continue");
+  btn.classList.remove("hidden");
+  btn.textContent="Konfirmasi & Lanjutkan →";
+
+  ending=c.ending||null;
+}
 function nextScene(){if(selected===null)return;if(step<3){step++;selected=null;renderScene()}else showEnding()}
 function renderHistory(){const ul=document.getElementById("history");ul.innerHTML="";if(!history.length){ul.innerHTML="<li>Belum ada keputusan.</li>";return}history.forEach(h=>{const li=document.createElement("li");li.textContent=h.phase.split(" · ")[0]+": "+h.choice.replace(/^[A-C]\. /,"");ul.appendChild(li)})}
 function showEnding(){setCityPhase(3);document.getElementById("scene").classList.add("hidden");const e=document.getElementById("ending");e.classList.remove("hidden");const robust=s.RRD>=55&&s.CAS>=55&&s.PTR>=45;const a=ending==="A"&&s.RRD>=40;document.getElementById("endTitle").textContent=a?"Ending A · Kota Lebih Tangguh":"Ending B · Pemulihan dengan Tantangan";document.getElementById("endText").innerHTML=a?"<p>Kota Arunika pulih dengan lebih aman dan siap menghadapi risiko berikutnya.</p>":"<p>Kota mulai pulih, tetapi perbaikan dan kesiapsiagaan masih perlu dilanjutkan.</p>";let grade=robust?"relatif tangguh":(s.CAS<35?"masih menghadapi risiko keselamatan tinggi":"berada dalam tahap pemulihan yang menantang");document.getElementById("assessment").textContent="Secara keseluruhan, kondisi Kota Arunika "+grade+". Keselamatan warga (CAS): "+s.CAS+"/100; ketahanan (RRD): "+s.RRD+"/100; kepercayaan publik (PTR): "+s.PTR+"/100; sumber daya (BUF): "+s.BUF+"/100.";document.getElementById("endAdvice").textContent=s.BUF<20?"Catatan evaluasi: ruang anggaran sangat terbatas. Prioritaskan kebutuhan mendesak, transparansi alokasi, dan dukungan lintas pihak.":s.CAS<45?"Catatan evaluasi: keselamatan warga masih perlu diperkuat. Tinjau kembali evakuasi kelompok rentan, akses bantuan, dan komunikasi risiko.":"Catatan evaluasi: lanjutkan latihan berkala, pemutakhiran data kelompok rentan, dan evaluasi terbuka bersama masyarakat."; }
