@@ -115,6 +115,16 @@ p{color:#d5dfef;margin:0 0 13px}.muted{color:var(--muted)}.hero .intro{max-width
 .iso-water{transition:height 1.6s ease,bottom 1.6s ease}
 @keyframes floodFlow{from{background-position:0 0}to{background-position:0 100%}}
 
+
+/* Bantuan arti indikator */
+.indicator-help{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:#17253b;padding:11px 13px}
+.indicator-help summary{color:var(--accent);font-weight:800;cursor:pointer;font-size:13px;list-style:none}
+.indicator-help summary::-webkit-details-marker{display:none}
+.indicator-help summary:focus-visible{outline:2px solid var(--accent2);outline-offset:4px;border-radius:4px}
+.indicator-help .help-item{margin-top:10px;padding-top:9px;border-top:1px solid #2b3b54}
+.indicator-help strong{display:block;color:var(--text);font-size:13px}
+.indicator-help p{font-size:12px;line-height:1.5;color:var(--muted);margin:2px 0 0}
+
 </style>
 </head>
 <body>
@@ -167,6 +177,13 @@ p{color:#d5dfef;margin:0 0 13px}.muted{color:var(--muted)}.hero .intro{max-width
     <div class="stat-head" style="margin-top:13px"><span>RRD · Ketahanan bencana</span><span id="RRDn">50</span></div><div class="bar"><div id="RRDb" class="fill rrd" style="width:50%"></div></div>
     <div class="stat-head" style="margin-top:13px"><span>BUF · Anggaran/sumber daya</span><span id="BUFn">65</span></div><div class="bar"><div id="BUFb" class="fill buf" style="width:65%"></div></div>
     <div class="stat-head" style="margin-top:13px"><span>CAS · Keselamatan warga</span><span id="CASn">60</span></div><div class="bar"><div id="CASb" class="fill cas" style="width:60%"></div></div>
+    <details class="indicator-help">
+      <summary>ⓘ Arti Indikator (tekan untuk melihat)</summary>
+      <div class="help-item"><strong>PTR · Kepercayaan publik</strong><p>Menggambarkan tingkat kepercayaan warga terhadap pemerintah dan keputusan yang diambil.</p></div>
+      <div class="help-item"><strong>RRD · Ketahanan bencana</strong><p>Menggambarkan kesiapan dan kemampuan kota mengurangi risiko serta menghadapi bencana.</p></div>
+      <div class="help-item"><strong>BUF · Anggaran/sumber daya</strong><p>Menggambarkan ketersediaan dana, perlengkapan, dan sumber daya untuk penanganan bencana serta pemulihan.</p></div>
+      <div class="help-item"><strong>CAS · Keselamatan warga</strong><p>Menggambarkan kondisi perlindungan dan keselamatan masyarakat, terutama warga yang rentan.</p></div>
+    </details>
   </section>
   <section class="card log"><h3>🗂️ Catatan Komando</h3><p class="small">Keputusan yang telah diambil.</p><ul id="history"><li>Belum ada keputusan.</li></ul></section>
 </aside>
