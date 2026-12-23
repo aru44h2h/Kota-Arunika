@@ -75,6 +75,20 @@ p{color:#d5dfef;margin:0 0 13px}.muted{color:var(--muted)}.hero .intro{max-width
 
 
 
+
+/* Kondisi kota mengikuti hasil keputusan pemain */
+.iso-city .iso-ground,.iso-city .iso-building,.iso-city .iso-tree{transition:filter .8s ease,opacity .8s ease}
+.iso-city.condition-critical .iso-ground{filter:saturate(.42) brightness(.72)}
+.iso-city.condition-critical .iso-building{filter:saturate(.45) brightness(.78)}
+.iso-city.condition-critical .iso-tree{filter:saturate(.35) brightness(.72)}
+.iso-city.condition-strained .iso-ground{filter:saturate(.68) brightness(.88)}
+.iso-city.condition-strained .iso-building{filter:saturate(.72)}
+.iso-city.condition-strained .iso-tree{filter:saturate(.65)}
+.iso-city.condition-recovering .iso-ground{filter:saturate(1.02) brightness(1.02)}
+.iso-city.condition-resilient .iso-ground{filter:saturate(1.22) brightness(1.08)}
+.iso-city.condition-resilient .iso-building{filter:saturate(1.12) brightness(1.05)}
+.iso-city.condition-resilient .iso-tree{filter:saturate(1.25) brightness(1.08)}
+
 /* ===== Animasi fase yang lebih jelas ===== */
 .iso-city{transition:background 1.1s ease,filter 1.1s ease}
 .iso-city .iso-cloud{transition:opacity .8s ease,filter .8s ease}
@@ -113,7 +127,7 @@ p{color:#d5dfef;margin:0 0 13px}.muted{color:var(--muted)}.hero .intro{max-width
 <main>
 
 <div id="cityStage" class="iso-city phase-1" role="img" aria-label="Kota Arunika dalam tampilan isometric">
-  <div class="iso-hud"><span>KOTA ARUNIKA · SIMULASI KOTA</span><span id="cityStatus" class="iso-tag">PRA-BENCANA</span></div>
+  <div class="iso-hud"><span>KOTA ARUNIKA · SIMULASI KOTA</span><span id="cityCondition" class="iso-tag">KONDISI: MEMULIH</span><span id="cityStatus" class="iso-tag">PRA-BENCANA</span></div>
   <div class="iso-sun"></div><div class="iso-cloud"></div><div class="iso-cloud c2"></div>
   <div class="iso-ground"></div><div class="iso-road"></div><div class="iso-road cross"></div>
   <div class="iso-house"><div class="iso-building"></div></div><div class="iso-house h2"><div class="iso-building"></div></div>
@@ -191,7 +205,29 @@ const scenes=[
 {title:"C. Audit kerusakan dahulu",desc:"Data lebih jelas, keputusan lebih lambat.",effect:{RRD:7,BUF:3,PTR:-3,CAS:0},ending:"B",result:"Data lebih lengkap, tetapi pemulihan tertunda."}]}
 ];
 function clamp(v){return Math.max(0,Math.min(100,v))}
-function updateStats(){for(const k of Object.keys(s)){document.getElementById(k+"n").textContent=s[k];document.getElementById(k+"b").style.width=s[k]+"%"}}
+function updateStats(){
+  for(const k of Object.keys(s)){
+    document.getElementById(k+"n").textContent=s[k];
+    document.getElementById(k+"b").style.width=s[k]+"%";
+  }
+  updateCityCondition();
+}
+function updateCityCondition(){
+  const stage=document.getElementById("cityStage");
+  const label=document.getElementById("cityCondition");
+  if(!stage||!label)return;
+  const score=Math.round((s.PTR+s.RRD+s.BUF+s.CAS)/4);
+  const states=[
+    {key:"condition-critical",name:"KRITIS",min:0},
+    {key:"condition-strained",name:"TERTEKAN",min:35},
+    {key:"condition-recovering",name:"MEMULIH",min:50},
+    {key:"condition-resilient",name:"TANGGUH",min:70}
+  ];
+  const current=states.slice().reverse().find(x=>score>=x.min)||states[0];
+  stage.classList.remove(...states.map(x=>x.key));
+  stage.classList.add(current.key);
+  label.textContent="KONDISI: "+current.name+" · "+score+"/100";
+}
 function begin(){setCityPhase(0);s={...initial};step=0;history=[];selected=null;ending=null;document.getElementById("start").classList.add("hidden");document.getElementById("ending").classList.add("hidden");document.getElementById("scene").classList.remove("hidden");renderScene();updateStats();renderHistory()}
 function renderScene(){
   setCityPhase(step);
@@ -223,21 +259,40 @@ function choose(i){
   });
 
   const f=document.getElementById("feedback");
-  f.textContent="Pilihan sementara: "+c.result;
+  f.textContent="Pilihan sementara: "+c.result+" Tekan konfirmasi untuk menerapkan dampaknya pada kondisi kota.";
   f.classList.remove("hidden");
 
   const btn=document.getElementById("continue");
   btn.classList.remove("hidden");
   btn.textContent="Konfirmasi & Lanjutkan →";
-
-  ending=c.ending||null;
 }
-function nextScene(){if(selected===null)return;if(step<3){step++;selected=null;renderScene()}else showEnding()}
+function nextScene(){
+  if(selected===null)return;
+  const x=scenes[step],c=x.choices[selected];
+
+  // Terapkan dampak satu kali, hanya setelah pemain mengonfirmasi pilihan.
+  for(const [key,delta] of Object.entries(c.effect||{})){
+    if(Object.prototype.hasOwnProperty.call(s,key))s[key]=clamp(s[key]+delta);
+  }
+
+  history.push({phase:x.phase,choice:c.title,result:c.result,effect:{...c.effect}});
+  ending=c.ending||null;
+  updateStats();
+  renderHistory();
+
+  selected=null;
+  if(step<scenes.length-1){
+    step++;
+    renderScene();
+  }else{
+    showEnding();
+  }
+}
 function renderHistory(){const ul=document.getElementById("history");ul.innerHTML="";if(!history.length){ul.innerHTML="<li>Belum ada keputusan.</li>";return}history.forEach(h=>{const li=document.createElement("li");li.textContent=h.phase.split(" · ")[0]+": "+h.choice.replace(/^[A-C]\. /,"");ul.appendChild(li)})}
 function showEnding(){setCityPhase(3);document.getElementById("scene").classList.add("hidden");const e=document.getElementById("ending");e.classList.remove("hidden");const robust=s.RRD>=55&&s.CAS>=55&&s.PTR>=45;const a=ending==="A"&&s.RRD>=40;document.getElementById("endTitle").textContent=a?"Ending A · Kota Lebih Tangguh":"Ending B · Pemulihan dengan Tantangan";document.getElementById("endText").innerHTML=a?"<p>Kota Arunika pulih dengan lebih aman dan siap menghadapi risiko berikutnya.</p>":"<p>Kota mulai pulih, tetapi perbaikan dan kesiapsiagaan masih perlu dilanjutkan.</p>";let grade=robust?"relatif tangguh":(s.CAS<35?"masih menghadapi risiko keselamatan tinggi":"berada dalam tahap pemulihan yang menantang");document.getElementById("assessment").textContent="Secara keseluruhan, kondisi Kota Arunika "+grade+". Keselamatan warga (CAS): "+s.CAS+"/100; ketahanan (RRD): "+s.RRD+"/100; kepercayaan publik (PTR): "+s.PTR+"/100; sumber daya (BUF): "+s.BUF+"/100.";document.getElementById("endAdvice").textContent=s.BUF<20?"Catatan evaluasi: ruang anggaran sangat terbatas. Prioritaskan kebutuhan mendesak, transparansi alokasi, dan dukungan lintas pihak.":s.CAS<45?"Catatan evaluasi: keselamatan warga masih perlu diperkuat. Tinjau kembali evakuasi kelompok rentan, akses bantuan, dan komunikasi risiko.":"Catatan evaluasi: lanjutkan latihan berkala, pemutakhiran data kelompok rentan, dan evaluasi terbuka bersama masyarakat."; }
 function showConfirm(){if(confirm("Mulai ulang simulasi? Semua keputusan pada sesi ini akan dihapus."))restart()}
 function restart(){setCityPhase(0);document.getElementById("ending").classList.add("hidden");document.getElementById("scene").classList.add("hidden");document.getElementById("start").classList.remove("hidden");s={...initial};step=0;history=[];selected=null;ending=null;updateStats();renderHistory()}
-function downloadSummary(){let t="KOTA ARUNIKA — RINGKASAN SIMULASI\n\nKeputusan:\n"+history.map((h,i)=>(i+1)+". "+h.phase+"\n   "+h.choice).join("\n")+"\n\nIndikator akhir:\n"+Object.entries(s).map(([k,v])=>k+": "+v+"/100").join("\n")+"\n\nHasil: "+document.getElementById("endTitle").textContent+"\n\nCatatan: Simulasi edukatif, bukan panduan respons darurat nyata.";const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Ringkasan_Kota_Arunika.txt";a.click();URL.revokeObjectURL(url)}
+function downloadSummary(){let t="KOTA ARUNIKA — RINGKASAN SIMULASI\n\nKeputusan:\n"+history.map((h,i)=>(i+1)+". "+h.phase+"\n   "+h.choice+"\n   Dampak: "+Object.entries(h.effect||{}).map(([k,v])=>k+" "+(v>0?"+":"")+v).join(", ")+"\n   Hasil: "+h.result).join("\n")+"\n\nIndikator akhir:\n"+Object.entries(s).map(([k,v])=>k+": "+v+"/100").join("\n")+"\n\nHasil: "+document.getElementById("endTitle").textContent+"\n\nCatatan: Simulasi edukatif, bukan panduan respons darurat nyata.";const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Ringkasan_Kota_Arunika.txt";a.click();URL.revokeObjectURL(url)}
 updateStats();renderHistory();
 </script>
 </body>
