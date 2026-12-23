@@ -40,9 +40,44 @@ p{color:#d5dfef;margin:0 0 13px}.muted{color:var(--muted)}.hero .intro{max-width
 .iso-road:after{content:"";position:absolute;left:0;right:0;top:22px;border-top:2px dashed #f8dfa0}
 .iso-road.cross{top:58%;transform:translate(-50%,-50%) rotate(27deg) skewX(-27deg)}
 .iso-block{position:absolute;z-index:3;width:70px;height:70px;transform:rotate(45deg) skew(-10deg,-10deg);background:#78a88a;border:2px solid #5b8b70;box-shadow:5px 6px 0 #456f5d}
-.iso-building{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%) rotate(-45deg) skew(10deg,10deg);background:#e6a66e;border:2px solid #a86d4c;box-shadow:inset -8px -5px #b87856}
-.iso-building:before{content:"";position:absolute;left:0;top:-21px;width:100%;height:22px;background:#f4c58d;transform:skewY(-35deg);transform-origin:left bottom;border:1px solid #b87856}
-.iso-building:after{content:"";position:absolute;right:-17px;top:-11px;width:17px;height:48px;background:#c1845d;transform:skewY(45deg);transform-origin:left top;border-right:1px solid #9c654b}
+.iso-building{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:42px;
+  height:42px;
+  transform:translate(-50%,-50%);
+  background:#e6a66e;
+  border:2px solid #a86d4c;
+  border-radius:3px;
+  box-shadow:inset -7px -5px #b87856;
+}
+
+.iso-building:before{
+  content:"";
+  position:absolute;
+  left:-2px;
+  top:-15px;
+  width:42px;
+  height:15px;
+  background:#f4c58d;
+  transform:skewY(-25deg);
+  transform-origin:left bottom;
+  border:2px solid #b87856;
+}
+
+.iso-building:after{
+  content:"";
+  position:absolute;
+  right:-13px;
+  top:-8px;
+  width:13px;
+  height:42px;
+  background:#c1845d;
+  transform:skewY(35deg);
+  transform-origin:left top;
+  border-right:1px solid #9c654b;
+}
 .iso-house{position:absolute;z-index:4;width:54px;height:42px;left:calc(50% - 135px);top:48%;transform:translate(-50%,-50%)}
 .iso-house .iso-building{width:39px;height:39px;background:#e8d28d}
 .iso-house.h2{left:calc(50% + 135px);top:48%;transform:translate(-50%,-50%) scale(.88)}
