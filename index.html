@@ -124,7 +124,95 @@ p{color:#d5dfef;margin:0 0 13px}.muted{color:var(--muted)}.hero .intro{max-width
 .indicator-help .help-item{margin-top:10px;padding-top:9px;border-top:1px solid #2b3b54}
 .indicator-help strong{display:block;color:var(--text);font-size:13px}
 .indicator-help p{font-size:12px;line-height:1.5;color:var(--muted);margin:2px 0 0}
+/* ===== Enam bangunan Kota Arunika ===== */
+.iso-house{
+  width:58px;
+  height:52px;
+  z-index:4;
+}
 
+.iso-house .iso-building{
+  width:42px;
+  height:42px;
+  left:50%;
+  top:50%;
+}
+
+.iso-house span{
+  position:absolute;
+  z-index:8;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-65%);
+  font-size:23px;
+  line-height:1;
+  filter:drop-shadow(0 2px 2px #1733);
+}
+
+/* Posisi bangunan */
+.building-home{
+  left:25%;
+  top:43%;
+  transform:translate(-50%,-50%);
+}
+.building-office{
+  left:50%;
+  top:29%;
+  transform:translate(-50%,-50%);
+}
+.building-hospital{
+  left:75%;
+  top:43%;
+  transform:translate(-50%,-50%);
+}
+.building-school{
+  left:25%;
+  top:76%;
+  transform:translate(-50%,-50%);
+}
+.building-fire{
+  left:50%;
+  top:78%;
+  transform:translate(-50%,-50%);
+}
+.building-public{
+  left:75%;
+  top:76%;
+  transform:translate(-50%,-50%);
+}
+
+/* Warna masing-masing bangunan */
+.building-home .iso-building{
+  background:#e8c77f;
+}
+.building-office .iso-building{
+  background:#9eb8d8;
+}
+.building-hospital .iso-building{
+  background:#e8a4a4;
+}
+.building-school .iso-building{
+  background:#e4bd75;
+}
+.building-fire .iso-building{
+  background:#d98765;
+}
+.building-public .iso-building{
+  background:#9bc7b4;
+}
+
+/* Penyesuaian layar HP */
+@media(max-width:430px){
+  .iso-house{
+    transform:translate(-50%,-50%) scale(.82);
+  }
+  .building-home{left:23%;top:43%}
+  .building-office{left:50%;top:30%}
+  .building-hospital{left:77%;top:43%}
+  .building-school{left:23%;top:74%}
+  .building-fire{left:50%;top:76%}
+  .building-public{left:77%;top:74%}
+}
 </style>
 </head>
 <body>
@@ -136,14 +224,35 @@ p{color:#d5dfef;margin:0 0 13px}.muted{color:var(--muted)}.hero .intro{max-width
 <div class="layout">
 <main>
 
-<div id="cityStage" class="iso-city phase-1" role="img" aria-label="Kota Arunika dalam tampilan isometric">
-  <div class="iso-hud"><span>KOTA ARUNIKA · SIMULASI KOTA</span><span id="cityCondition" class="iso-tag">KONDISI: MEMULIH</span><span id="cityStatus" class="iso-tag">PRA-BENCANA</span></div>
-  <div class="iso-sun"></div><div class="iso-cloud"></div><div class="iso-cloud c2"></div>
-  <div class="iso-ground"></div><div class="iso-road"></div><div class="iso-road cross"></div>
-  <div class="iso-house"><div class="iso-building"></div></div><div class="iso-house h2"><div class="iso-building"></div></div>
-  <div class="iso-house h3"><div class="iso-building"></div></div><div class="iso-house h4"><div class="iso-building"></div></div>
-  <div class="iso-tree t1"></div><div class="iso-tree t2"></div><div class="iso-person" id="cityPerson">🚶</div><div class="iso-rescue" id="cityRescue">🚤</div>
-  <div class="iso-water"></div><div class="iso-rain"></div>
+<div id="cityStage" class="iso-city phase-1" role="img" aria-label="Kota Arunika dalam tampilan isometrik">
+  <div class="iso-hud">
+    <span>KOTA ARUNIKA · SIMULASI KOTA</span>
+    <span id="cityCondition" class="iso-tag">KONDISI: MEMULIH</span>
+    <span id="cityStatus" class="iso-tag">PRA-BENCANA</span>
+  </div>
+
+  <div class="iso-sun"></div>
+  <div class="iso-cloud"></div>
+  <div class="iso-cloud c2"></div>
+
+  <div class="iso-ground"></div>
+  <div class="iso-road"></div>
+  <div class="iso-road cross"></div>
+
+  <div class="iso-house building-home"><div class="iso-building"></div><span>🏠</span></div>
+  <div class="iso-house building-office"><div class="iso-building"></div><span>🏛️</span></div>
+  <div class="iso-house building-hospital"><div class="iso-building"></div><span>🏥</span></div>
+  <div class="iso-house building-school"><div class="iso-building"></div><span>🏫</span></div>
+  <div class="iso-house building-fire"><div class="iso-building"></div><span>🚒</span></div>
+  <div class="iso-house building-public"><div class="iso-building"></div><span>🏢</span></div>
+
+  <div class="iso-tree t1"></div>
+  <div class="iso-tree t2"></div>
+  <div class="iso-person" id="cityPerson">🚶</div>
+  <div class="iso-rescue" id="cityRescue">🚤</div>
+
+  <div class="iso-water"></div>
+  <div class="iso-rain"></div>
   <div class="iso-caption">Lingkungan kota berubah mengikuti keputusan pemain</div>
 </div>
 
