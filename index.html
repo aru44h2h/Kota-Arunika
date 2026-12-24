@@ -458,7 +458,43 @@ const toastEl = document.getElementById("toast");
 let W = 0, H = 0, groundY = 0;
 const stageEl = stage || document.querySelector(".game-stage") || canvas.parentElement;
 let dpr = 1;
+const POS_TARGETS = [250, 500, 750, 1000]; // sesuaikan jarak tiap pos
+const FINISH_DIST = POS_TARGETS[POS_TARGETS.length - 1];
 
+function checkGameState() {
+  if (crowd.length <= 0) {
+    finishGame({ win: false, reason: "Semua pelari jatuh / gagal." });
+    return;
+  }
+  if (dist >= FINISH_DIST) {
+    finishGame({ win: true, reason: "Berhasil sampai Pos 4!" });
+  }
+}
+  let stunTimer = 0;
+
+function onFallOrFail(penaltyMeters = 35) {
+  if (stunTimer > 0) return;
+
+  // 1. Kurangi jumlah pelari / nyawa
+  if (crowd.length > 1) {
+    crowd.pop();
+  } else {
+    crowd.length = 0;
+  }
+
+  // 2. Mundurkan jarak sedikit (tidak boleh di bawah pos terakhir yang lewat)
+  const lastClearedPos = POS_TARGETS.filter((p) => p <= dist).pop() || 0;
+  dist = Math.max(lastClearedPos, dist - penaltyMeters);
+
+  // 3. Jeda singkat + perlambatan sementara
+  stunTimer = 0.8; // detik
+  speed = Math.max(2, speed * 0.55);
+
+  if (typeof toastEl !== "undefined" && toastEl) {
+    toastEl.textContent = `Jatuh! Mundur ke ${Math.round(dist)}m`;
+  }
+  checkGameState();
+}
 function resizeCanvas() {
   const rect = stageEl ? stageEl.getBoundingClientRect() : null;
   dpr = Math.min(window.devicePixelRatio || 1, 2);
