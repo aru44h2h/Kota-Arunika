@@ -477,7 +477,7 @@ var FINISH_DIST = POS_TARGETS[POS_TARGETS.length - 1];
 var posIndex = 0;
 var waitingAtPos = false;
 var activeQuizPos = null;
-var DIST_PACE = 0.45;
+var DIST_PACE = 0.025; // dikoreksi agar 1200m terasa ~2-3 menit (di luar waktu baca kuis)
 if (finishDistLabel) finishDistLabel.textContent = FINISH_DIST;
 
 function showToast(msg, color = "#6ee7c3") {
@@ -535,7 +535,7 @@ function resetPosQuizState() {
 function stepPosDistance(dt) {
   if (gameState !== "playing" || waitingAtPos) return;
   const mult = dt / 16.67;
-  speed = Math.min(9.5, 5.4 + distance * 0.0025);
+  speed = Math.min(8.2, 5.4 + distance * 0.0012);
   distance += speed * mult * DIST_PACE;
   waveX += 0.08 * mult;
   checkPosStop();
