@@ -696,7 +696,12 @@ let gameState = "menu"; // menu | playing | quiz | gameover
 let speed = 5.4, distance = 0, rescuedTotal = 1, obstaclesCleared = 0;
 let crowd = [], entities = [], pits = [];
 let spawnTimer = 55, pitTimer = 260, shieldTimer = 0, waveX = 0, jumpHeld = false, lastTime = 0;
-
+const POS_TARGETS = [150, 300, 450, 600];
+const FINISH_DIST = POS_TARGETS[POS_TARGETS.length - 1];
+let posIndex = 0;
+let waitingAtPos = false;
+let stunTimer = 0;
+let activeQuizPos = null;
 function showToast(msg, color = "#6ee7c3") {
   toastEl.textContent = msg;
   toastEl.style.borderColor = color;
@@ -704,6 +709,75 @@ function showToast(msg, color = "#6ee7c3") {
   toastEl.style.opacity = 1;
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => toastEl.style.opacity = 0, 1700);
+}
+  function openQuizForPos(index) {
+  activeQuizPos = index;
+  const target = POS_TARGETS[index];
+  const scene = (typeof scenes !== "undefined" && Array.isArray(scenes)) ? scenes[index] : null;
+
+  gameState = "quiz";
+  speed = 0;
+
+  const quizBox = document.getElementById("quizModal") || document.getElementById("choicePanel");
+  const quizTitle = document.getElementById("quizTitle") || document.getElementById("phaseBadge");
+  const quizQuestion = document.getElementById("quizQuestion");
+
+  if (quizTitle) {
+    quizTitle.textContent = scene && scene.phase ? scene.phase : `POS ${index + 1}/${POS_TARGETS.length} (${target}m)`;
+  }
+  if (quizQuestion && scene) {
+    quizQuestion.textContent = scene.title || scene.story || "Selesaikan kuis pos ini untuk lanjut.";
+  }
+  if (quizBox) {
+    quizBox.classList.remove("hidden");
+    quizBox.style.display = "block";
+  }
+  if (typeof showToast === "function") {
+    showToast(`Berhenti di Pos ${index + 1} (${target}m) — jawab kuis untuk lanjut.`, "#f59e0b");
+  }
+}
+
+function closeQuizBox() {
+  const quizBox = document.getElementById("quizModal") || document.getElementById("choicePanel");
+  if (quizBox) {
+    quizBox.classList.add("hidden");
+    quizBox.style.display = "none";
+  }
+}
+
+function checkPosStop() {
+  if (gameState !== "playing" || waitingAtPos || posIndex >= POS_TARGETS.length) return;
+  const target = POS_TARGETS[posIndex];
+  if (distance >= target) {
+    distance = target;
+    waitingAtPos = true;
+    openQuizForPos(posIndex);
+  }
+}
+
+function completePosQuiz({ correct = true } = {}) {
+  if (!waitingAtPos) return;
+  closeQuizBox();
+
+  if (!correct && typeof onFallOrFail === "function") {
+    onFallOrFail(20);
+    gameState = crowd.length > 0 ? "playing" : "gameover";
+    return;
+  }
+
+  waitingAtPos = false;
+  activeQuizPos = null;
+  posIndex += 1;
+
+  if (posIndex >= POS_TARGETS.length || distance >= FINISH_DIST) {
+    gameState = "gameover";
+    if (typeof finishGame === "function") {
+      finishGame({ win: true, reason: "Semua kuis Pos 1–4 (150–600m) selesai!" });
+    }
+    return;
+  }
+
+  gameState = "playing";
 }
 let activeQuizPos = null;
 
