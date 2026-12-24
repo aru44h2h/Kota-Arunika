@@ -460,7 +460,8 @@ const stageEl = stage || document.querySelector(".game-stage") || canvas.parentE
 let dpr = 1;
 const POS_TARGETS = [250, 500, 750, 1000]; // sesuaikan jarak tiap pos
 const FINISH_DIST = POS_TARGETS[POS_TARGETS.length - 1];
-
+const DIST_SCALE = 0.25; // turunkan kalau masih terlalu cepat, naikkan kalau kelamaan
+dist += speed * dt * DIST_SCALE;
 function checkGameState() {
   if (crowd.length <= 0) {
     finishGame({ win: false, reason: "Semua pelari jatuh / gagal." });
