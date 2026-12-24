@@ -454,8 +454,6 @@ const crowdEl = document.getElementById("crowdCount");
 const distEl = document.getElementById("dist");
 const phaseBadge = document.getElementById("phaseBadge");
 const toastEl = document.getElementById("toast");
-const DIST_SCALE = 0.25; // turunkan kalau masih terlalu cepat, naikkan kalau kelamaan
-dist += speed * dt * DIST_SCALE;
   
 let W = 0, H = 0, groundY = 0;
 const stageEl = stage || document.querySelector(".game-stage") || canvas.parentElement;
