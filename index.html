@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Kota Arunika 3D | Evakuasi & Tata Kelola Kesiapsiagaan</title>
+<title>Kota Arunika | Evakuasi & Tata Kelola Kesiapsiagaan</title>
 <style>
 :root{
   --bg:#0b1220;--panel:#121d30;--panel2:#17253b;--text:#eef4ff;
@@ -40,6 +40,7 @@ body{
 h2{font-size:clamp(22px,3.6vw,30px);line-height:1.2;margin:8px 0 12px}
 h3{margin:0 0 8px;font-size:17px}
 p{color:#d5dfef;margin:0 0 12px}
+.muted{color:var(--muted)}
 .btn{
   border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;
   cursor:pointer;transition:transform .12s,filter .12s
@@ -82,14 +83,14 @@ p{color:#d5dfef;margin:0 0 12px}
 .indicator-help strong{display:block;color:var(--text);font-size:13px}
 .indicator-help p{font-size:12px;line-height:1.5;color:var(--muted);margin:2px 0 0}
 
-/* ===== Panggung Game 3D ===== */
+/* ===== Panggung Game Runner ===== */
 .game-stage{
   position:relative;
-  height:390px;
+  height:360px;
   border:1px solid #38516d;
   border-radius:20px;
   overflow:hidden;
-  background:linear-gradient(180deg,#13273f 0%,#2d5d7e 65%,#5d8fa3 100%);
+  background:linear-gradient(180deg,#1a3350 0%,#467799 68%,#74a2b2 100%);
   box-shadow:0 16px 35px #0004;
   margin-bottom:16px;
   touch-action:manipulation;
@@ -131,16 +132,15 @@ p{color:#d5dfef;margin:0 0 12px}
   .layout{grid-template-columns:1fr}
   .sidebar{grid-template-columns:1fr 1fr}
   .log{grid-column:1/-1}
-  .game-stage{height:330px}
+  .game-stage{height:310px}
 }
 @media(max-width:450px){
   .sidebar{grid-template-columns:1fr}
   .log{grid-column:auto}
   .pill{display:none}
-  .game-stage{height:300px}
+  .game-stage{height:280px}
 }
 </style>
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -148,12 +148,12 @@ p{color:#d5dfef;margin:0 0 12px}
     <div class="brand">
       <div class="logo">KA</div>
       <div>
-        <div class="eyebrow">Evakuasi & Crisis Simulator 3D</div>
+        <div class="eyebrow">Evakuasi & Crisis Simulator</div>
         <h1>Kota Arunika</h1>
-        <p>3D Runner Kesiapsiagaan Bencana + 4 Pos Tata Kelola</p>
+        <p>Runner Kesiapsiagaan Bencana + 4 Pos Tata Kelola</p>
       </div>
     </div>
-    <div class="pill">3D RUNNER × TATA KELOLA</div>
+    <div class="pill">RUNNER × TATA KELOLA</div>
   </header>
 
   <div class="layout">
@@ -169,6 +169,655 @@ p{color:#d5dfef;margin:0 0 12px}
 
         <div id="startOverlay" class="stage-overlay">
           <div class="inner">
-            <div class="kicker">Misi Evakuasi Kota Arunika 3D</div>
+            <div class="kicker">Misi Evakuasi Kota Arunika</div>
             <h2>Lari, Evakuasi & Ambil Keputusan</h2>
-            <p>Selamatkan warga, dorong barikade bersama, dan berhenti di <b>4 Pos Quiz</b> (
+            <p>Selamatkan warga agar ikut bergabung ke barisan, dorong barikade bersama, dan berhenti di <b>4 Pos Quiz</b> setiap 300m (300m, 600m, 900m, 1200m) untuk menentukan kebijakan kota.</p>
+            <div class="actions" style="justify-content:center">
+              <button class="btn primary" onclick="startGame()">Mulai Evakuasi →</button>
+            </div>
+            <p class="small" style="margin-top:12px">Kontrol: <b>Spasi / Panah Atas / Tap layar</b> untuk melompat (tahan untuk lompat lebih tinggi).</p>
+          </div>
+        </div>
+      </div>
+
+      <section class="card">
+        <h3>🎮 Cara Main & Keterkaitan Edukasi</h3>
+        <p class="small">Setiap kali mencapai <b>300m, 600m, 900m, dan 1200m</b>, permainan akan berhenti sejenak di <b>Pos Quiz</b> (Fase 1–4 Kota Arunika). Pilihanmu langsung memengaruhi 4 indikator kota sekaligus memberi efek di lapangan (bonus warga atau Perisai Siaga).</p>
+        <div class="actions">
+          <button class="btn secondary" onclick="showConfirm()">↻ Mulai Ulang</button>
+        </div>
+      </section>
+
+      <section id="ending" class="card ending hidden" style="margin-top:16px" aria-live="polite">
+        <div class="kicker">Simulasi selesai</div>
+        <h2 id="endTitle"></h2>
+        <div id="endText"></div>
+        <h3>Evaluasi akhir kota</h3>
+        <p id="assessment"></p>
+        <div class="notice" id="endAdvice"></div>
+        <div class="actions">
+          <button class="btn primary" onclick="restart()">↻ Mainkan Kembali</button>
+          <button class="btn secondary" onclick="downloadSummary()">Simpan Ringkasan (.txt)</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="sidebar">
+      <section class="card stat-card">
+        <h3>📊 Kondisi Kota</h3>
+        <p class="small">Nilai bergerak dari 0 sampai 100.</p>
+        <div class="stat-head"><span>PTR · Kepercayaan publik</span><span id="PTRn">55</span></div>
+        <div class="bar"><div id="PTRb" class="fill ptr" style="width:55%"></div></div>
+        <div class="stat-head" style="margin-top:12px"><span>RRD · Ketahanan bencana</span><span id="RRDn">50</span></div>
+        <div class="bar"><div id="RRDb" class="fill rrd" style="width:50%"></div></div>
+        <div class="stat-head" style="margin-top:12px"><span>BUF · Anggaran/sumber daya</span><span id="BUFn">65</span></div>
+        <div class="bar"><div id="BUFb" class="fill buf" style="width:65%"></div></div>
+        <div class="stat-head" style="margin-top:12px"><span>CAS · Keselamatan warga</span><span id="CASn">60</span></div>
+        <div class="bar"><div id="CASb" class="fill cas" style="width:60%"></div></div>
+
+        <details class="indicator-help">
+          <summary>ⓘ Arti Indikator (tekan untuk melihat)</summary>
+          <div class="help-item"><strong>PTR · Kepercayaan publik</strong><p>Tingkat kepercayaan warga terhadap pemerintah dan keputusan yang diambil.</p></div>
+          <div class="help-item"><strong>RRD · Ketahanan bencana</strong><p>Kesiapan dan kemampuan kota mengurangi risiko serta menghadapi bencana.</p></div>
+          <div class="help-item"><strong>BUF · Anggaran/sumber daya</strong><p>Ketersediaan dana, perlengkapan, dan sumber daya penanganan bencana.</p></div>
+          <div class="help-item"><strong>CAS · Keselamatan warga</strong><p>Kondisi perlindungan dan keselamatan masyarakat, terutama warga rentan.</p></div>
+        </details>
+      </section>
+
+      <section class="card log">
+        <h3>🗂️ Catatan Komando</h3>
+        <p class="small">Keputusan yang telah diambil.</p>
+        <ul id="history"><li>Belum ada keputusan.</li></ul>
+      </section>
+    </aside>
+  </div>
+
+  <div class="footer">Kota Arunika · Prototipe pembelajaran tata kelola krisis & evakuasi · Bukan panduan respons darurat nyata</div>
+</div>
+
+<!-- Modal Pos Quiz -->
+<div id="quizModal" class="modal-backdrop hidden" aria-live="polite">
+  <section class="card modal-card">
+    <div class="kicker" id="phase">POS 1 · PRA-BENCANA</div>
+    <h2 id="title"></h2>
+    <div id="story"></div>
+    <div id="choices"></div>
+    <div id="feedback" class="notice hidden"></div>
+    <div class="actions">
+      <button id="continue" class="btn primary hidden" onclick="confirmQuizAndResume()">Konfirmasi & Lanjutkan Lari →</button>
+    </div>
+  </section>
+</div>
+
+<script>
+// ===== DATA & STATE TATA KELOLA KOTA ARUNIKA =====
+const initial = { PTR: 55, RRD: 50, BUF: 65, CAS: 60 };
+let s = { ...initial }, step = 0, history = [], selected = null, ending = null;
+
+const scenes = [
+  {
+    phase: "POS 1 · PRA-BENCANA (300m)",
+    title: "Hujan ekstrem masuk dalam prakiraan",
+    story: "Hujan lebat diperkirakan turun dalam 48 jam. Wilayah bantaran sungai berisiko banjir.",
+    choices: [
+      { title: "A. Periksa jalur dan tempat pengungsian", desc: "Persiapan lebih baik, anggaran berkurang.", effect: { RRD: 12, BUF: -8, CAS: 4, PTR: 3 }, result: "Jalur dan tempat pengungsian lebih siap. Bonus: +1 relawan & Perisai Siaga!" },
+      { title: "B. Simpan anggaran", desc: "Dana aman, persiapan terbatas.", effect: { BUF: 8, RRD: -7, CAS: -3, PTR: -2 }, result: "Anggaran aman, tetapi persiapan kota tertinggal." },
+      { title: "C. Libatkan warga dan relawan", desc: "Pemetaan lebih cepat dan partisipatif.", effect: { PTR: 9, RRD: 5, BUF: -3, CAS: 2 }, result: "Warga rentan dan jalur aman mulai terpetakan. Bonus: +1 relawan!" }
+    ]
+  },
+  {
+    phase: "POS 2 · PERINGATAN DINI (600m)",
+    title: "Air sungai mulai naik",
+    story: "Hujan datang lebih cepat. Air sungai naik dan informasi mulai simpang siur.",
+    choices: [
+      { title: "A. Keluarkan peringatan resmi", desc: "Sampaikan pesan yang jelas dan seragam.", effect: { PTR: 7, RRD: 5, BUF: -4, CAS: 7 }, result: "Warga menerima arahan yang jelas. Bonus: +2 warga ikut evakuasi!" },
+      { title: "B. Tunggu konfirmasi", desc: "Lebih pasti, tetapi waktu persiapan berkurang.", effect: { PTR: -5, RRD: -3, BUF: 2, CAS: -8 }, result: "Peringatan terlambat. Waktu warga untuk bersiap berkurang." },
+      { title: "C. Serahkan pengumuman ke tiap wilayah", desc: "Cepat, tetapi pesan bisa berbeda.", effect: { PTR: -4, RRD: 1, BUF: 0, CAS: 2 }, result: "Pesan berbeda membuat warga bingung." }
+    ]
+  },
+  {
+    phase: "POS 3 · TANGGAP DARURAT (900m)",
+    title: "Banjir mencapai permukiman",
+    story: "Banjir memasuki rumah. Warga rentan perlu dievakuasi, sementara armada terbatas.",
+    choices: [
+      { title: "A. Dahulukan warga rentan", desc: "Utamakan lokasi paling berisiko.", effect: { CAS: 15, RRD: 5, PTR: 5, BUF: -8 }, result: "Evakuasi terarah mendahulukan warga rentan. Bonus: +2 warga & Perisai!" },
+      { title: "B. Bagi armada secara merata", desc: "Semua wilayah kebagian, tetapi tidak sesuai kebutuhan.", effect: { CAS: 5, RRD: -10, PTR: -5, BUF: -3 }, result: "Pembagian rata membuat lokasi berisiko tinggi menunggu." },
+      { title: "C. Buka akses jalan utama", desc: "Logistik lancar, wilayah terpencil bisa menunggu.", effect: { RRD: 8, BUF: -5, CAS: -3, PTR: 1 }, result: "Bantuan lebih mudah dikirim, tetapi wilayah terpencil menunggu." }
+    ]
+  },
+  {
+    phase: "POS 4 · EVALUASI & PEMULIHAN (1200m)",
+    title: "Air mulai surut, pemulihan harus diputuskan",
+    story: "Air surut. Warga membutuhkan tempat tinggal, layanan, dan kepastian pemulihan.",
+    choices: [
+      { title: "A. Bangun kembali lebih aman", desc: "Perbaiki drainase dan tata ruang.", effect: { RRD: 20, BUF: -15, PTR: 5, CAS: 5 }, ending: "A", result: "Pemulihan lebih lama, tetapi kota lebih siap." },
+      { title: "B. Pulihkan layanan secepatnya", desc: "Aktivitas pulih, perbaikan menyusul.", effect: { RRD: -10, BUF: -5, PTR: 15, CAS: 2 }, ending: "B", result: "Layanan pulih cepat, tetapi risiko lama masih ada." },
+      { title: "C. Audit kerusakan dahulu", desc: "Data lebih jelas, keputusan lebih lambat.", effect: { RRD: 7, BUF: 3, PTR: -3, CAS: 0 }, ending: "B", result: "Data lebih lengkap, tetapi pemulihan tertunda." }
+    ]
+  }
+];
+
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+function updateStats() {
+  for (const k of Object.keys(s)) {
+    document.getElementById(k + "n").textContent = s[k];
+    document.getElementById(k + "b").style.width = s[k] + "%";
+  }
+}
+
+function renderHistory() {
+  const ul = document.getElementById("history");
+  ul.innerHTML = "";
+  if (!history.length) {
+    ul.innerHTML = "<li>Belum ada keputusan.</li>";
+    return;
+  }
+  history.forEach(h => {
+    const li = document.createElement("li");
+    li.textContent = h.phase.split(" · ")[0] + ": " + h.choice.replace(/^[A-C]\. /, "");
+    ul.appendChild(li);
+  });
+}
+
+function openQuizModal() {
+  gameState = "quiz";
+  const x = scenes[step];
+  selected = null;
+  document.getElementById("phase").textContent = x.phase;
+  document.getElementById("title").textContent = x.title;
+  document.getElementById("story").innerHTML = "<p>" + x.story + "</p>";
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+  document.getElementById("feedback").classList.add("hidden");
+  document.getElementById("continue").classList.add("hidden");
+
+  x.choices.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn choice";
+    b.innerHTML = "<strong>" + c.title + "</strong><span>" + c.desc + "</span>";
+    b.onclick = () => selectChoice(i);
+    box.appendChild(b);
+  });
+
+  document.getElementById("quizModal").classList.remove("hidden");
+}
+
+function selectChoice(i) {
+  selected = i;
+  const c = scenes[step].choices[i];
+  document.querySelectorAll("#choices button").forEach((b, j) => {
+    b.style.borderColor = j === i ? "var(--accent2)" : "";
+  });
+  const f = document.getElementById("feedback");
+  f.textContent = "Pilihan sementara: " + c.result;
+  f.classList.remove("hidden");
+  document.getElementById("continue").classList.remove("hidden");
+}
+
+function confirmQuizAndResume() {
+  if (selected === null) return;
+  const x = scenes[step], c = x.choices[selected];
+
+  for (const [key, delta] of Object.entries(c.effect || {})) {
+    if (Object.prototype.hasOwnProperty.call(s, key)) s[key] = clamp(s[key] + delta);
+  }
+  history.push({ phase: x.phase, choice: c.title, result: c.result, effect: { ...c.effect } });
+  ending = c.ending || ending;
+  updateStats();
+  renderHistory();
+
+  if (c.effect.CAS && c.effect.CAS >= 5) {
+    addMember(-12);
+    addMember(-24);
+    showToast("+2 Warga bergabung dari keputusan tepat!", "#6ee7c3");
+  } else if (c.effect.CAS && c.effect.CAS > 0) {
+    addMember(-12);
+    showToast("+1 Relawan bergabung!", "#6ee7c3");
+  }
+  if (c.effect.RRD && c.effect.RRD >= 5) {
+    shieldTimer = 6;
+  }
+
+  closeQuizBox();
+  selected = null;
+  step++;
+  posIndex = step;
+  waitingAtPos = false;
+  activeQuizPos = null;
+
+  if (step >= scenes.length) {
+    showEnding("Berhasil mencapai titik aman & menyelesaikan 4 Pos Tata Kelola!");
+  } else {
+    gameState = "playing";
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+}
+
+function showEnding(reason) {
+  gameState = "gameover";
+  waitingAtPos = false;
+  activeQuizPos = null;
+  closeQuizBox();
+  const e = document.getElementById("ending");
+  e.classList.remove("hidden");
+  const robust = s.RRD >= 55 && s.CAS >= 55 && s.PTR >= 45;
+  const isA = ending === "A" && s.RRD >= 40;
+  document.getElementById("endTitle").textContent = isA ? "Ending A · Kota Lebih Tangguh" : "Ending B · Pemulihan dengan Tantangan";
+  document.getElementById("endText").innerHTML =
+    `<p>${reason}</p><p>Jarak tempuh: <b>${Math.floor(distance)} m</b> · Puncak rombongan: <b>${rescuedTotal}</b> · Hambatan dibuka: <b>${obstaclesCleared}</b></p>`;
+  const grade = robust ? "relatif tangguh" : (s.CAS < 35 ? "masih menghadapi risiko keselamatan tinggi" : "berada dalam tahap pemulihan yang menantang");
+  document.getElementById("assessment").textContent =
+    `Secara keseluruhan, kondisi Kota Arunika ${grade}. CAS: ${s.CAS}/100; RRD: ${s.RRD}/100; PTR: ${s.PTR}/100; BUF: ${s.BUF}/100.`;
+  document.getElementById("endAdvice").textContent =
+    s.BUF < 20 ? "Catatan evaluasi: ruang anggaran sangat terbatas. Prioritaskan kebutuhan mendesak dan transparansi alokasi."
+    : s.CAS < 45 ? "Catatan evaluasi: keselamatan warga masih perlu diperkuat. Tinjau kembali evakuasi kelompok rentan."
+    : "Catatan evaluasi: lanjutkan latihan berkala, pemutakhiran data kelompok rentan, dan evaluasi terbuka bersama masyarakat.";
+  e.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function showConfirm() {
+  if (confirm("Mulai ulang simulasi & game? Semua progres akan direset.")) restart();
+}
+
+function restart() {
+  s = { ...initial }; step = 0; history = []; selected = null; ending = null;
+  document.getElementById("ending").classList.add("hidden");
+  document.getElementById("startOverlay").classList.remove("hidden");
+  updateStats(); renderHistory(); resetGame();
+  gameState = "menu";
+  draw();
+}
+
+function downloadSummary() {
+  const t =
+    "KOTA ARUNIKA — RINGKASAN EVAKUASI & TATA KELOLA\n\n" +
+    `Jarak tempuh: ${Math.floor(distance)} m\nPuncak rombongan: ${rescuedTotal}\nHambatan dibuka: ${obstaclesCleared}\n\n` +
+    "Keputusan:\n" +
+    history.map((h, i) => `${i + 1}. ${h.phase}\n   ${h.choice}\n   Dampak: ${Object.entries(h.effect || {}).map(([k, v]) => k + " " + (v > 0 ? "+" : "") + v).join(", ")}\n   Hasil: ${h.result}`).join("\n") +
+    "\n\nIndikator akhir:\n" + Object.entries(s).map(([k, v]) => `${k}: ${v}/100`).join("\n") +
+    "\n\nHasil: " + document.getElementById("endTitle").textContent +
+    "\n\nCatatan: Simulasi edukatif, bukan panduan respons darurat nyata.";
+  const blob = new Blob([t], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "Ringkasan_Kota_Arunika.txt"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ===== ENGINE RUNNER ALA ZOMBIE TSUNAMI =====
+const stage = document.getElementById("gameStage");
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const crowdEl = document.getElementById("crowdCount");
+const distEl = document.getElementById("dist");
+const finishDistLabel = document.getElementById("finishDistLabel");
+const phaseBadge = document.getElementById("phaseBadge");
+const toastEl = document.getElementById("toast");
+
+let W = 0, H = 0, groundY = 0;
+function resizeCanvas() {
+  W = canvas.width = stage.clientWidth || 680;
+  H = canvas.height = stage.clientHeight || 340;
+  groundY = Math.round(H * 0.78);
+}
+window.addEventListener("resize", () => { resizeCanvas(); if (gameState !== "playing") draw(); });
+resizeCanvas();
+
+var gameState = "menu"; // menu | playing | quiz | gameover
+var speed = 5.4, distance = 0, rescuedTotal = 1, obstaclesCleared = 0;
+var crowd = [], entities = [], pits = [];
+var spawnTimer = 55, pitTimer = 260, shieldTimer = 0, waveX = 0, jumpHeld = false, lastTime = 0;
+
+// Checkpoint & Quiz State (300m, 600m, 900m, 1200m)
+var POS_TARGETS = [300, 600, 900, 1200];
+var FINISH_DIST = POS_TARGETS[POS_TARGETS.length - 1];
+var posIndex = 0;
+var waitingAtPos = false;
+var activeQuizPos = null;
+var DIST_PACE = 0.025; // dikoreksi agar 1200m terasa ~2-3 menit (di luar waktu baca kuis)
+if (finishDistLabel) finishDistLabel.textContent = FINISH_DIST;
+
+function showToast(msg, color = "#6ee7c3") {
+  toastEl.textContent = msg;
+  toastEl.style.borderColor = color;
+  toastEl.style.color = color;
+  toastEl.style.opacity = 1;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.style.opacity = 0, 1700);
+}
+
+function openQuizForPos(index) {
+  activeQuizPos = index;
+  const target = POS_TARGETS[index];
+  waitingAtPos = true;
+  if (typeof showToast === "function") {
+    showToast(`Berhenti di Pos ${index + 1} (${target}m) — jawab kuis untuk lanjut.`, "#f59e0b");
+  }
+  openQuizModal();
+}
+
+function closeQuizBox() {
+  const quizBox = document.getElementById("quizModal");
+  if (quizBox) quizBox.classList.add("hidden");
+}
+
+function checkPosStop() {
+  if (gameState !== "playing" || waitingAtPos || posIndex >= POS_TARGETS.length) return;
+  const target = POS_TARGETS[posIndex];
+  if (distance >= target) {
+    distance = target;
+    step = posIndex;
+    updateHUD();
+    openQuizForPos(posIndex);
+  }
+}
+
+function completePosQuiz({ correct = true } = {}) {
+  if (!waitingAtPos) return;
+  if (!correct && crowd.length > 0) {
+    crowd.pop();
+  }
+  confirmQuizAndResume();
+}
+
+function resetPosQuizState() {
+  posIndex = 0;
+  step = 0;
+  waitingAtPos = false;
+  activeQuizPos = null;
+  distance = 0;
+  closeQuizBox();
+}
+
+function stepPosDistance(dt) {
+  if (gameState !== "playing" || waitingAtPos) return;
+  const mult = dt / 16.67;
+  speed = Math.min(8.2, 5.4 + distance * 0.0012);
+  distance += speed * mult * DIST_PACE;
+  waveX += 0.08 * mult;
+  checkPosStop();
+}
+
+function addMember(offsetX = 0) {
+  const idx = crowd.length;
+  crowd.push({
+    x: 145 - idx * 14 + offsetX,
+    y: groundY, vy: 0, onGround: true,
+    jumpDelay: idx * 2.5, pendingJump: false,
+    color: idx === 0 ? "#ffbf69" : ["#6ee7c3", "#72b7ff", "#ffd166", "#a8e6cf"][idx % 4],
+    bob: Math.random() * Math.PI * 2
+  });
+  rescuedTotal = Math.max(rescuedTotal, crowd.length);
+}
+
+function resetGame() {
+  speed = 5.4; rescuedTotal = 1; obstaclesCleared = 0;
+  crowd = []; entities = []; pits = [];
+  spawnTimer = 55; pitTimer = 280; shieldTimer = 0;
+  resetPosQuizState();
+  addMember(0);
+  updateHUD();
+}
+
+function startGame() {
+  document.getElementById("startOverlay").classList.add("hidden");
+  document.getElementById("ending").classList.add("hidden");
+  s = { ...initial }; history = []; selected = null; ending = null;
+  updateStats(); renderHistory(); resetGame();
+  gameState = "playing";
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+}
+
+function triggerJump() {
+  if (gameState !== "playing") return;
+  jumpHeld = true;
+  if (crowd[0] && crowd[0].onGround) {
+    crowd.forEach((m, i) => {
+      if (i === 0) { m.vy = -12.2; m.onGround = false; }
+      else { m.pendingJump = true; m.jumpDelay = Math.min(i * 2.2, 14); }
+    });
+  }
+}
+function releaseJump() { jumpHeld = false; }
+
+window.addEventListener("keydown", (e) => {
+  if (gameState === "playing" && (e.code === "Space" || e.code === "ArrowUp")) {
+    e.preventDefault();
+    if (!e.repeat) triggerJump();
+  }
+});
+window.addEventListener("keyup", (e) => {
+  if (e.code === "Space" || e.code === "ArrowUp") releaseJump();
+});
+canvas.addEventListener("pointerdown", () => triggerJump());
+canvas.addEventListener("pointerup", () => releaseJump());
+
+function spawnEntity() {
+  const r = Math.random();
+  if (r < 0.45) {
+    const count = 1 + (Math.random() < 0.35 ? 1 : 0);
+    for (let i = 0; i < count; i++) {
+      entities.push({ type: "citizen", x: W + 40 + i * 28, y: groundY, w: 20, h: 32 });
+    }
+  } else if (r < 0.72) {
+    const req = [2, 3, 5, 7][Math.floor(Math.random() * 4)];
+    entities.push({ type: "barricade", x: W + 50, y: groundY, w: 50, h: 38, req });
+  } else if (r < 0.88) {
+    entities.push({ type: "hazard", x: W + 50, y: groundY, w: 26, h: 32 });
+  } else {
+    entities.push({ type: "power", x: W + 50, y: groundY - 52, w: 26, h: 26 });
+  }
+}
+
+function isOverPit(x) {
+  return pits.some(p => x > p.x + 8 && x < p.x + p.w - 8);
+}
+
+function updateHUD() {
+  crowdEl.textContent = crowd.length;
+  distEl.textContent = Math.floor(distance);
+  if (finishDistLabel) finishDistLabel.textContent = FINISH_DIST;
+  phaseBadge.textContent = shieldTimer > 0
+    ? `🛡️ PERISAI ${Math.ceil(shieldTimer)}d`
+    : `POS ${Math.min(posIndex, POS_TARGETS.length)}/${POS_TARGETS.length}`;
+}
+
+function update(dt) {
+  const mult = dt / 16.67;
+  if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt / 1000);
+
+  stepPosDistance(dt);
+  if (gameState !== "playing") return;
+
+  spawnTimer -= mult;
+  if (spawnTimer <= 0) {
+    spawnEntity();
+    spawnTimer = 60 + Math.random() * 45;
+  }
+  pitTimer -= mult;
+  if (pitTimer <= 0) {
+    pits.push({ x: W + 90, w: 80 + Math.random() * 45 });
+    pitTimer = 260 + Math.random() * 140;
+  }
+
+  for (let i = crowd.length - 1; i >= 0; i--) {
+    const m = crowd[i];
+    const targetX = Math.max(54, 155 - i * 14);
+    m.x += (targetX - m.x) * 0.12 * mult;
+    m.bob += 0.25 * mult;
+
+    if (m.pendingJump && m.onGround) {
+      m.jumpDelay -= mult;
+      if (m.jumpDelay <= 0) { m.vy = -12.2; m.onGround = false; m.pendingJump = false; }
+    }
+
+    const grav = jumpHeld && m.vy < 0 ? 0.42 : 0.72;
+    m.vy += grav * mult;
+    m.y += m.vy * mult;
+
+    if (!isOverPit(m.x) && m.y >= groundY) {
+      m.y = groundY; m.vy = 0; m.onGround = true;
+    }
+    if (m.y > H + 35) crowd.splice(i, 1);
+  }
+
+  for (let i = pits.length - 1; i >= 0; i--) {
+    pits[i].x -= speed * mult;
+    if (pits[i].x + pits[i].w < -40) pits.splice(i, 1);
+  }
+
+  const lead = crowd[0];
+  for (let i = entities.length - 1; i >= 0; i--) {
+    const e = entities[i];
+    e.x -= speed * mult;
+    if (e.x < -70) { entities.splice(i, 1); continue; }
+    if (!lead) continue;
+
+    const hit = Math.abs(lead.x - e.x) < (e.w * 0.55 + 12) &&
+                Math.abs((lead.y - 14) - (e.y - e.h * 0.5)) < (e.h * 0.55 + 12);
+
+    if (hit) {
+      if (e.type === "citizen") {
+        addMember(-10);
+        showToast("+1 Warga terselamatkan!", "#6ee7c3");
+      } else if (e.type === "power") {
+        shieldTimer = 6;
+        showToast("🛡️ Perisai Siaga aktif (6d)!", "#ffbf69");
+      } else if (e.type === "barricade") {
+        if (crowd.length >= e.req || shieldTimer > 0) {
+          obstaclesCleared++;
+          addMember(-12);
+          showToast("Jalur dibuka bersama! (+1)", "#6ee7c3");
+        } else {
+          crowd.pop();
+          showToast(`Butuh ${e.req} orang untuk dorong!`, "#ff8d8d");
+        }
+      } else if (e.type === "hazard") {
+        if (shieldTimer > 0) showToast("Aman berkat Perisai Siaga!", "#ffbf69");
+        else { crowd.pop(); showToast("Awas kabel listrik / arus deras!", "#ff8d8d"); }
+      }
+      entities.splice(i, 1);
+    }
+  }
+
+  if (crowd.length === 0) {
+    showEnding("Rombongan tersapu bahaya sebelum mencapai Pos terakhir.");
+    return;
+  }
+  updateHUD();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Siluet Kota Arunika
+  const bgShift = (distance * 4) % 240;
+  ctx.fillStyle = "#162d47";
+  for (let x = -bgShift; x < W + 240; x += 120) {
+    const bh = 65 + ((Math.floor((x + bgShift) / 120) * 37) % 60);
+    ctx.fillRect(x, groundY - bh, 82, bh);
+    ctx.fillStyle = "#ffbf6944";
+    ctx.fillRect(x + 12, groundY - bh + 14, 10, 14);
+    ctx.fillRect(x + 42, groundY - bh + 14, 10, 14);
+    ctx.fillStyle = "#162d47";
+  }
+
+  // Gelombang kejaran di kiri layar
+  ctx.fillStyle = "#1e88b5cc";
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  ctx.lineTo(0, groundY - 82);
+  for (let y = groundY - 82; y <= H; y += 20) {
+    ctx.lineTo(30 + Math.sin(waveX * 3 + y * 0.09) * 10, y);
+  }
+  ctx.lineTo(0, H);
+  ctx.fill();
+
+  // Jalan
+  ctx.fillStyle = "#2b3f54";
+  ctx.fillRect(0, groundY, W, H - groundY);
+  ctx.fillStyle = "#415e78";
+  ctx.fillRect(0, groundY, W, 8);
+
+  // Arus / jurang
+  ctx.fillStyle = "#145374";
+  pits.forEach(p => {
+    ctx.fillRect(p.x, groundY, p.w, H - groundY);
+    ctx.fillStyle = "#6ed3f7";
+    ctx.fillRect(p.x, groundY + 10, p.w, 5);
+    ctx.fillStyle = "#145374";
+  });
+
+  // Entitas
+  entities.forEach(e => {
+    if (e.type === "citizen") {
+      ctx.fillStyle = "#6ee7c3";
+      ctx.fillRect(e.x - 8, e.y - 22, 16, 22);
+      ctx.fillStyle = "#ffe5b4";
+      ctx.beginPath(); ctx.arc(e.x, e.y - 29, 7.5, 0, Math.PI * 2); ctx.fill();
+    } else if (e.type === "barricade") {
+      ctx.fillStyle = "#d98765";
+      ctx.fillRect(e.x - e.w / 2, e.y - e.h, e.w, e.h);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 14px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(e.req + "👥", e.x, e.y - e.h - 6);
+    } else if (e.type === "hazard") {
+      ctx.fillStyle = "#ff5f5f";
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y - e.h);
+      ctx.lineTo(e.x - 14, e.y);
+      ctx.lineTo(e.x + 14, e.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 12px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("⚡", e.x, e.y - 7);
+    } else if (e.type === "power") {
+      ctx.fillStyle = "#ffbf69";
+      ctx.fillRect(e.x - 12, e.y - 12, 24, 24);
+      ctx.fillStyle = "#142033";
+      ctx.font = "bold 14px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("🛡", e.x, e.y + 5);
+    }
+  });
+
+  // Rombongan relawan & warga
+  crowd.forEach((m, i) => {
+    const bounce = m.onGround ? Math.abs(Math.sin(m.bob)) * 4 : 0;
+    ctx.fillStyle = m.color;
+    ctx.fillRect(m.x - 8, m.y - 21 - bounce, 16, 21);
+    ctx.fillStyle = "#ffe5b4";
+    ctx.beginPath(); ctx.arc(m.x, m.y - 27 - bounce, 7, 0, Math.PI * 2); ctx.fill();
+    if (shieldTimer > 0 && i === 0) {
+      ctx.strokeStyle = "#ffbf69";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(m.x, m.y - 16, 24, 0, Math.PI * 2); ctx.stroke();
+    }
+  });
+}
+
+function loop(now) {
+  if (gameState !== "playing") return;
+  const dt = Math.min(40, now - lastTime);
+  lastTime = now;
+  update(dt);
+  if (gameState === "playing") {
+    draw();
+    requestAnimationFrame(loop);
+  }
+}
+
+updateStats();
+renderHistory();
+resetGame();
+draw();
+</script>
+</body>
+</html>
