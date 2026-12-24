@@ -696,12 +696,7 @@ let gameState = "menu"; // menu | playing | quiz | gameover
 let speed = 5.4, distance = 0, rescuedTotal = 1, obstaclesCleared = 0;
 let crowd = [], entities = [], pits = [];
 let spawnTimer = 55, pitTimer = 260, shieldTimer = 0, waveX = 0, jumpHeld = false, lastTime = 0;
-const POS_TARGETS = [150, 300, 450, 600];
-const FINISH_DIST = POS_TARGETS[POS_TARGETS.length - 1];
-let posIndex = 0;
-let waitingAtPos = false;
-let stunTimer = 0;
-let activeQuizPos = null;
+
 function showToast(msg, color = "#6ee7c3") {
   toastEl.textContent = msg;
   toastEl.style.borderColor = color;
