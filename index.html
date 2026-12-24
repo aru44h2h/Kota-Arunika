@@ -469,6 +469,9 @@ function resizeCanvas() {
   groundY = Math.round(H * 0.78);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
 function drawRoundedPerson(x, y, color, bounce, isLead, bob) {
   ctx.save();
   // Bayangan kontak di tanah
