@@ -162,7 +162,7 @@ p{color:#d5dfef;margin:0 0 12px}
         <canvas id="gameCanvas"></canvas>
 
         <div class="game-hud">
-          <div class="hud-pill">👥 Rombongan: <b id="crowdCount">1</b> &nbsp;|&nbsp; 📏 <b id="dist">0</b>m / 600m</div>
+          <div class="hud-pill">👥 Rombongan: <b id="crowdCount">1</b> &nbsp;|&nbsp; 📏 <b id="dist">0</b>m / <span id="finishDistLabel">1200</span>m</div>
           <div class="hud-pill" id="phaseBadge">POS 0/4 · SIAGA</div>
         </div>
         <div id="toast"></div>
@@ -171,7 +171,7 @@ p{color:#d5dfef;margin:0 0 12px}
           <div class="inner">
             <div class="kicker">Misi Evakuasi Kota Arunika</div>
             <h2>Lari, Evakuasi & Ambil Keputusan</h2>
-            <p>Selamatkan warga agar ikut bergabung ke barisan, dorong barikade bersama, dan berhenti di <b>4 Pos Quiz</b> setiap 150m untuk menentukan kebijakan kota.</p>
+            <p>Selamatkan warga agar ikut bergabung ke barisan, dorong barikade bersama, dan berhenti di <b>4 Pos Quiz</b> setiap 300m (300m, 600m, 900m, 1200m) untuk menentukan kebijakan kota.</p>
             <div class="actions" style="justify-content:center">
               <button class="btn primary" onclick="startGame()">Mulai Evakuasi →</button>
             </div>
@@ -182,7 +182,7 @@ p{color:#d5dfef;margin:0 0 12px}
 
       <section class="card">
         <h3>🎮 Cara Main & Keterkaitan Edukasi</h3>
-        <p class="small">Setiap kali mencapai <b>150m, 300m, 450m, dan 600m</b>, permainan akan berhenti sejenak di <b>Pos Quiz</b> (Fase 1–4 Kota Arunika). Pilihanmu langsung memengaruhi 4 indikator kota sekaligus memberi efek di lapangan (bonus warga atau Perisai Siaga).</p>
+        <p class="small">Setiap kali mencapai <b>300m, 600m, 900m, dan 1200m</b>, permainan akan berhenti sejenak di <b>Pos Quiz</b> (Fase 1–4 Kota Arunika). Pilihanmu langsung memengaruhi 4 indikator kota sekaligus memberi efek di lapangan (bonus warga atau Perisai Siaga).</p>
         <div class="actions">
           <button class="btn secondary" onclick="showConfirm()">↻ Mulai Ulang</button>
         </div>
@@ -256,7 +256,7 @@ let s = { ...initial }, step = 0, history = [], selected = null, ending = null;
 
 const scenes = [
   {
-    phase: "POS 1 · PRA-BENCANA (150m)",
+    phase: "POS 1 · PRA-BENCANA (300m)",
     title: "Hujan ekstrem masuk dalam prakiraan",
     story: "Hujan lebat diperkirakan turun dalam 48 jam. Wilayah bantaran sungai berisiko banjir.",
     choices: [
@@ -266,7 +266,7 @@ const scenes = [
     ]
   },
   {
-    phase: "POS 2 · PERINGATAN DINI (300m)",
+    phase: "POS 2 · PERINGATAN DINI (600m)",
     title: "Air sungai mulai naik",
     story: "Hujan datang lebih cepat. Air sungai naik dan informasi mulai simpang siur.",
     choices: [
@@ -276,7 +276,7 @@ const scenes = [
     ]
   },
   {
-    phase: "POS 3 · TANGGAP DARURAT (450m)",
+    phase: "POS 3 · TANGGAP DARURAT (900m)",
     title: "Banjir mencapai permukiman",
     story: "Banjir memasuki rumah. Warga rentan perlu dievakuasi, sementara armada terbatas.",
     choices: [
@@ -286,7 +286,7 @@ const scenes = [
     ]
   },
   {
-    phase: "POS 4 · EVALUASI & PEMULIHAN (600m)",
+    phase: "POS 4 · EVALUASI & PEMULIHAN (1200m)",
     title: "Air mulai surut, pemulihan harus diputuskan",
     story: "Air surut. Warga membutuhkan tempat tinggal, layanan, dan kepastian pemulihan.",
     choices: [
@@ -296,8 +296,6 @@ const scenes = [
     ]
   }
 ];
-
-const CHECKPOINTS = [150, 300, 450, 600];
 
 function clamp(v) { return Math.max(0, Math.min(100, v)); }
 
@@ -370,7 +368,6 @@ function confirmQuizAndResume() {
   updateStats();
   renderHistory();
 
-  // Bonus langsung ke game runner dari keputusan edukasi
   if (c.effect.CAS && c.effect.CAS >= 5) {
     addMember(-12);
     addMember(-24);
@@ -383,9 +380,12 @@ function confirmQuizAndResume() {
     shieldTimer = 6;
   }
 
-  document.getElementById("quizModal").classList.add("hidden");
+  closeQuizBox();
   selected = null;
   step++;
+  posIndex = step;
+  waitingAtPos = false;
+  activeQuizPos = null;
 
   if (step >= scenes.length) {
     showEnding("Berhasil mencapai titik aman & menyelesaikan 4 Pos Tata Kelola!");
@@ -398,7 +398,9 @@ function confirmQuizAndResume() {
 
 function showEnding(reason) {
   gameState = "gameover";
-  document.getElementById("quizModal").classList.add("hidden");
+  waitingAtPos = false;
+  activeQuizPos = null;
+  closeQuizBox();
   const e = document.getElementById("ending");
   e.classList.remove("hidden");
   const robust = s.RRD >= 55 && s.CAS >= 55 && s.PTR >= 45;
@@ -423,7 +425,6 @@ function showConfirm() {
 function restart() {
   s = { ...initial }; step = 0; history = []; selected = null; ending = null;
   document.getElementById("ending").classList.add("hidden");
-  document.getElementById("quizModal").classList.add("hidden");
   document.getElementById("startOverlay").classList.remove("hidden");
   updateStats(); renderHistory(); resetGame();
   gameState = "menu";
@@ -452,250 +453,32 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const crowdEl = document.getElementById("crowdCount");
 const distEl = document.getElementById("dist");
+const finishDistLabel = document.getElementById("finishDistLabel");
 const phaseBadge = document.getElementById("phaseBadge");
 const toastEl = document.getElementById("toast");
-  
+
 let W = 0, H = 0, groundY = 0;
-const stageEl = stage || document.querySelector(".game-stage") || canvas.parentElement;
-let dpr = 1;
-const POS_TARGETS = [250, 500, 750, 1000]; // sesuaikan jarak tiap pos
-const FINISH_DIST = POS_TARGETS[POS_TARGETS.length - 1];
-
-function checkGameState() {
-  if (crowd.length <= 0) {
-    finishGame({ win: false, reason: "Semua pelari jatuh / gagal." });
-    return;
-  }
-  if (dist >= FINISH_DIST) {
-    finishGame({ win: true, reason: "Berhasil sampai Pos 4!" });
-  }
-}
-  let stunTimer = 0;
-
-function onFallOrFail(penaltyMeters = 35) {
-  if (stunTimer > 0) return;
-
-  // 1. Kurangi jumlah pelari / nyawa
-  if (crowd.length > 1) {
-    crowd.pop();
-  } else {
-    crowd.length = 0;
-  }
-
-  // 2. Mundurkan jarak sedikit (tidak boleh di bawah pos terakhir yang lewat)
-  const lastClearedPos = POS_TARGETS.filter((p) => p <= dist).pop() || 0;
-  dist = Math.max(lastClearedPos, dist - penaltyMeters);
-
-  // 3. Jeda singkat + perlambatan sementara
-  stunTimer = 0.8; // detik
-  speed = Math.max(2, speed * 0.55);
-
-  if (typeof toastEl !== "undefined" && toastEl) {
-    toastEl.textContent = `Jatuh! Mundur ke ${Math.round(dist)}m`;
-  }
-  checkGameState();
-}
 function resizeCanvas() {
-  const rect = stageEl ? stageEl.getBoundingClientRect() : null;
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = Math.max(300, Math.round((rect && rect.width) || (stageEl && stageEl.clientWidth) || 680));
-  H = Math.max(220, Math.round((rect && rect.height) || (stageEl && stageEl.clientHeight) || 340));
-  canvas.width = Math.round(W * dpr);
-  canvas.height = Math.round(H * dpr);
+  W = canvas.width = stage.clientWidth || 680;
+  H = canvas.height = stage.clientHeight || 340;
   groundY = Math.round(H * 0.78);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-
+window.addEventListener("resize", () => { resizeCanvas(); if (gameState !== "playing") draw(); });
 resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
-function drawRoundedPerson(x, y, color, bounce, isLead, bob) {
-  ctx.save();
-  // Bayangan kontak di tanah
-  ctx.fillStyle = "rgba(5, 10, 20, 0.35)";
-  ctx.beginPath();
-  ctx.ellipse(x, groundY + 2, 11, 3.5, 0, 0, Math.PI * 2);
-  ctx.fill();
 
-  const py = y - bounce;
-  const swing = Math.sin(bob * 1.4) * 5;
+var gameState = "menu"; // menu | playing | quiz | gameover
+var speed = 5.4, distance = 0, rescuedTotal = 1, obstaclesCleared = 0;
+var crowd = [], entities = [], pits = [];
+var spawnTimer = 55, pitTimer = 260, shieldTimer = 0, waveX = 0, jumpHeld = false, lastTime = 0;
 
-  // Kaki
-  ctx.strokeStyle = "#162233";
-  ctx.lineWidth = 3;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(x - 3, py - 9); ctx.lineTo(x - 3 + swing, py);
-  ctx.moveTo(x + 3, py - 9); ctx.lineTo(x + 3 - swing, py);
-  ctx.stroke();
-
-  // Badan / rompi evakuasi
-  const bodyGrad = ctx.createLinearGradient(x, py - 24, x, py - 7);
-  bodyGrad.addColorStop(0, color);
-  bodyGrad.addColorStop(1, "#1e3a52");
-  ctx.fillStyle = bodyGrad;
-  ctx.beginPath();
-  ctx.roundRect(x - 8.5, py - 23, 17, 16, 6);
-  ctx.fill();
-
-  // Kepala
-  ctx.fillStyle = "#ffdcb8";
-  ctx.beginPath();
-  ctx.arc(x, py - 30, 7.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Helm / topi ketua tim
-  if (isLead) {
-    ctx.fillStyle = "#ffbf69";
-    ctx.beginPath();
-    ctx.arc(x, py - 31.5, 7.6, Math.PI, 0);
-    ctx.fill();
-  }
-
-  // Ring perisai siaga
-  if (shieldTimer > 0 && isLead) {
-    ctx.strokeStyle = "rgba(255, 191, 105, 0.9)";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(x, py - 17, 25, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function draw() {
-  ctx.save();
-  ctx.clearRect(0, 0, W, H);
-
-  // Langit gradasi HD
-  const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-  sky.addColorStop(0, "#10233b");
-  sky.addColorStop(0.55, "#2b5876");
-  sky.addColorStop(1, "#6fa3b8");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, groundY);
-
-  // Siluet kota berlapis (parallax)
-  const bgShift = (distance * 3.2) % 240;
-  for (let x = -bgShift; x < W + 240; x += 120) {
-    const idx = Math.floor((x + bgShift) / 120);
-    const bh = 68 + ((idx * 37) % 58);
-    const bGrad = ctx.createLinearGradient(x, groundY - bh, x, groundY);
-    bGrad.addColorStop(0, "#1d3b59");
-    bGrad.addColorStop(1, "#122438");
-    ctx.fillStyle = bGrad;
-    ctx.beginPath();
-    ctx.roundRect(x, groundY - bh, 84, bh, [8, 8, 0, 0]);
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(255, 223, 150, 0.35)";
-    for (let wy = groundY - bh + 14; wy < groundY - 18; wy += 18) {
-      ctx.fillRect(x + 14, wy, 10, 9);
-      ctx.fillRect(x + 37, wy, 10, 9);
-      ctx.fillRect(x + 60, wy, 10, 9);
-    }
-  }
-
-  // Jalan beraspal + garis marka
-  const roadGrad = ctx.createLinearGradient(0, groundY, 0, H);
-  roadGrad.addColorStop(0, "#334b63");
-  roadGrad.addColorStop(1, "#1b2a3b");
-  ctx.fillStyle = roadGrad;
-  ctx.fillRect(0, groundY, W, H - groundY);
-
-  ctx.fillStyle = "rgba(255,255,255,0.22)";
-  const dashShift = (distance * 8) % 64;
-  for (let dx = -dashShift; dx < W + 64; dx += 64) {
-    ctx.fillRect(dx, groundY + 18, 30, 3);
-  }
-
-  // Genangan / jurang dengan kilau air
-  pits.forEach(p => {
-    const wGrad = ctx.createLinearGradient(0, groundY, 0, H);
-    wGrad.addColorStop(0, "#1b8ab8");
-    wGrad.addColorStop(1, "#0b3b54");
-    ctx.fillStyle = wGrad;
-    ctx.fillRect(p.x, groundY, p.w, H - groundY);
-    ctx.fillStyle = "rgba(180, 240, 255, 0.65)";
-    ctx.fillRect(p.x + 4, groundY + 6, Math.max(0, p.w - 8), 3);
-  });
-
-  // Entitas (warga, barikade, bahaya, power-up)
-  entities.forEach(e => {
-    if (e.type === "citizen") {
-      drawRoundedPerson(e.x, e.y, "#6ee7c3", 0, false, distance * 0.05);
-    } else if (e.type === "barricade") {
-      ctx.fillStyle = "#c96f4b";
-      ctx.beginPath();
-      ctx.roundRect(e.x - e.w / 2, e.y - e.h, e.w, e.h, 7);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 13px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText(e.req + " org", e.x, e.y - e.h - 7);
-    } else if (e.type === "hazard") {
-      ctx.fillStyle = "#ff5e6c";
-      ctx.beginPath();
-      ctx.moveTo(e.x, e.y - e.h);
-      ctx.lineTo(e.x - 14, e.y);
-      ctx.lineTo(e.x + 14, e.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 12px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText("⚡", e.x, e.y - 6);
-    } else if (e.type === "power") {
-      const pGrad = ctx.createLinearGradient(e.x - 13, e.y - 25, e.x + 13, e.y + 1);
-      pGrad.addColorStop(0, "#ffe09e");
-      pGrad.addColorStop(1, "#f09a45");
-      ctx.fillStyle = pGrad;
-      ctx.beginPath();
-      ctx.roundRect(e.x - 13, e.y - 25, 26, 26, 8);
-      ctx.fill();
-      ctx.fillStyle = "#142033";
-      ctx.font = "700 13px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText("🛡", e.x, e.y - 7);
-    }
-  });
-
-  // Rombongan
-  crowd.forEach((m, i) => {
-    const bounce = m.onGround ? Math.abs(Math.sin(m.bob)) * 4.5 : 0;
-    drawRoundedPerson(m.x, m.y, m.color, bounce, i === 0, m.bob);
-  });
-
-  // Ombak tsunami di kiri layar dengan buih halus
-  const waveGrad = ctx.createLinearGradient(0, 0, 75, 0);
-  waveGrad.addColorStop(0, "rgba(18, 118, 166, 0.95)");
-  waveGrad.addColorStop(1, "rgba(79, 195, 232, 0.55)");
-  ctx.fillStyle = waveGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, H);
-  ctx.lineTo(0, groundY - 86);
-  for (let y = groundY - 86; y <= H; y += 14) {
-    ctx.lineTo(34 + Math.sin(waveX * 3 + y * 0.08) * 11, y);
-  }
-  ctx.lineTo(0, H);
-  ctx.fill();
-
-  ctx.strokeStyle = "rgba(235, 252, 255, 0.85)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (let y = groundY - 86; y <= H; y += 14) {
-    const wx = 34 + Math.sin(waveX * 3 + y * 0.08) * 11;
-    if (y === groundY - 86) ctx.moveTo(wx, y);
-    else ctx.lineTo(wx, y);
-  }
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-let gameState = "menu"; // menu | playing | quiz | gameover
-let speed = 5.4, distance = 0, rescuedTotal = 1, obstaclesCleared = 0;
-let crowd = [], entities = [], pits = [];
-let spawnTimer = 55, pitTimer = 260, shieldTimer = 0, waveX = 0, jumpHeld = false, lastTime = 0;
+// Checkpoint & Quiz State (300m, 600m, 900m, 1200m)
+var POS_TARGETS = [300, 600, 900, 1200];
+var FINISH_DIST = POS_TARGETS[POS_TARGETS.length - 1];
+var posIndex = 0;
+var waitingAtPos = false;
+var activeQuizPos = null;
+var DIST_PACE = 0.45;
+if (finishDistLabel) finishDistLabel.textContent = FINISH_DIST;
 
 function showToast(msg, color = "#6ee7c3") {
   toastEl.textContent = msg;
@@ -705,39 +488,20 @@ function showToast(msg, color = "#6ee7c3") {
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => toastEl.style.opacity = 0, 1700);
 }
-  function openQuizForPos(index) {
+
+function openQuizForPos(index) {
   activeQuizPos = index;
   const target = POS_TARGETS[index];
-  const scene = (typeof scenes !== "undefined" && Array.isArray(scenes)) ? scenes[index] : null;
-
-  gameState = "quiz";
-  speed = 0;
-
-  const quizBox = document.getElementById("quizModal") || document.getElementById("choicePanel");
-  const quizTitle = document.getElementById("quizTitle") || document.getElementById("phaseBadge");
-  const quizQuestion = document.getElementById("quizQuestion");
-
-  if (quizTitle) {
-    quizTitle.textContent = scene && scene.phase ? scene.phase : `POS ${index + 1}/${POS_TARGETS.length} (${target}m)`;
-  }
-  if (quizQuestion && scene) {
-    quizQuestion.textContent = scene.title || scene.story || "Selesaikan kuis pos ini untuk lanjut.";
-  }
-  if (quizBox) {
-    quizBox.classList.remove("hidden");
-    quizBox.style.display = "block";
-  }
+  waitingAtPos = true;
   if (typeof showToast === "function") {
     showToast(`Berhenti di Pos ${index + 1} (${target}m) — jawab kuis untuk lanjut.`, "#f59e0b");
   }
+  openQuizModal();
 }
 
 function closeQuizBox() {
-  const quizBox = document.getElementById("quizModal") || document.getElementById("choicePanel");
-  if (quizBox) {
-    quizBox.classList.add("hidden");
-    quizBox.style.display = "none";
-  }
+  const quizBox = document.getElementById("quizModal");
+  if (quizBox) quizBox.classList.add("hidden");
 }
 
 function checkPosStop() {
@@ -745,95 +509,38 @@ function checkPosStop() {
   const target = POS_TARGETS[posIndex];
   if (distance >= target) {
     distance = target;
-    waitingAtPos = true;
+    step = posIndex;
+    updateHUD();
     openQuizForPos(posIndex);
   }
 }
 
 function completePosQuiz({ correct = true } = {}) {
   if (!waitingAtPos) return;
-  closeQuizBox();
-
-  if (!correct && typeof onFallOrFail === "function") {
-    onFallOrFail(20);
-    gameState = crowd.length > 0 ? "playing" : "gameover";
-    return;
+  if (!correct && crowd.length > 0) {
+    crowd.pop();
   }
+  confirmQuizAndResume();
+}
 
+function resetPosQuizState() {
+  posIndex = 0;
+  step = 0;
   waitingAtPos = false;
   activeQuizPos = null;
-  posIndex += 1;
-
-  if (posIndex >= POS_TARGETS.length || distance >= FINISH_DIST) {
-    gameState = "gameover";
-    if (typeof finishGame === "function") {
-      finishGame({ win: true, reason: "Semua kuis Pos 1–4 (150–600m) selesai!" });
-    }
-    return;
-  }
-
-  gameState = "playing";
-}
-let activeQuizPos = null;
-
-function openQuizForPos(index) {
-  activeQuizPos = index;
-  const target = POS_TARGETS[index];
-  const scene = (typeof scenes !== "undefined" && Array.isArray(scenes)) ? scenes[index] : null;
-
-  // Sesuaikan dengan ID modal/panel kuis yang sudah ada di HTML kamu
-  const quizBox = document.getElementById("quizModal") || document.getElementById("choicePanel");
-  const quizTitle = document.getElementById("quizTitle") || document.getElementById("phaseBadge");
-  const quizQuestion = document.getElementById("quizQuestion");
-
-  if (quizTitle) {
-    quizTitle.textContent = scene && scene.phase ? scene.phase : `POS ${index + 1} (${target}m)`;
-  }
-  if (quizQuestion && scene) {
-    quizQuestion.textContent = scene.title || scene.story || "Selesaikan kuis pos ini untuk lanjut.";
-  }
-  if (quizBox) {
-    quizBox.classList.remove("hidden");
-    quizBox.style.display = "block";
-  }
-}
-
-function closeQuizBox() {
-  const quizBox = document.getElementById("quizModal") || document.getElementById("choicePanel");
-  if (quizBox) {
-    quizBox.classList.add("hidden");
-    quizBox.style.display = "none";
-  }
-}
-
-function checkPosStop() {
-  if (waitingAtPos || posIndex >= POS_TARGETS.length) return;
-  const target = POS_TARGETS[posIndex];
-  if (dist >= target) {
-    dist = target;
-    speed = 0;
-    waitingAtPos = true;
-    openQuizForPos(posIndex);
-  }
-}
-
-function completePosQuiz({ correct = true } = {}) {
-  if (!waitingAtPos) return;
+  distance = 0;
   closeQuizBox();
-
-  if (!correct && typeof onFallOrFail === "function") {
-    onFallOrFail(20);
-    return;
-  }
-
-  waitingAtPos = false;
-  activeQuizPos = null;
-  posIndex += 1;
-
-  if (posIndex >= POS_TARGETS.length) {
-    finishGame({ win: true, reason: "Semua kuis Pos 1–4 (150–600m) selesai!" });
-  }
 }
+
+function stepPosDistance(dt) {
+  if (gameState !== "playing" || waitingAtPos) return;
+  const mult = dt / 16.67;
+  speed = Math.min(9.5, 5.4 + distance * 0.0025);
+  distance += speed * mult * DIST_PACE;
+  waveX += 0.08 * mult;
+  checkPosStop();
+}
+
 function addMember(offsetX = 0) {
   const idx = crowd.length;
   crowd.push({
@@ -847,9 +554,10 @@ function addMember(offsetX = 0) {
 }
 
 function resetGame() {
-  speed = 5.4; distance = 0; rescuedTotal = 1; obstaclesCleared = 0;
+  speed = 5.4; rescuedTotal = 1; obstaclesCleared = 0;
   crowd = []; entities = []; pits = [];
   spawnTimer = 55; pitTimer = 280; shieldTimer = 0;
+  resetPosQuizState();
   addMember(0);
   updateHUD();
 }
@@ -857,7 +565,7 @@ function resetGame() {
 function startGame() {
   document.getElementById("startOverlay").classList.add("hidden");
   document.getElementById("ending").classList.add("hidden");
-  s = { ...initial }; step = 0; history = []; selected = null; ending = null;
+  s = { ...initial }; history = []; selected = null; ending = null;
   updateStats(); renderHistory(); resetGame();
   gameState = "playing";
   lastTime = performance.now();
@@ -912,24 +620,18 @@ function isOverPit(x) {
 function updateHUD() {
   crowdEl.textContent = crowd.length;
   distEl.textContent = Math.floor(distance);
+  if (finishDistLabel) finishDistLabel.textContent = FINISH_DIST;
   phaseBadge.textContent = shieldTimer > 0
     ? `🛡️ PERISAI ${Math.ceil(shieldTimer)}d`
-    : `POS ${Math.min(step, 4)}/4`;
+    : `POS ${Math.min(posIndex, POS_TARGETS.length)}/${POS_TARGETS.length}`;
 }
 
 function update(dt) {
   const mult = dt / 16.67;
-  speed = Math.min(9.5, 5.4 + distance * 0.004);
-  distance += speed * mult * 0.16;
-  waveX += 0.08 * mult;
   if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt / 1000);
 
-  // Trigger Pos Quiz saat mencapai checkpoint
-  if (step < CHECKPOINTS.length && distance >= CHECKPOINTS[step]) {
-    updateHUD();
-    openQuizModal();
-    return;
-  }
+  stepPosDistance(dt);
+  if (gameState !== "playing") return;
 
   spawnTimer -= mult;
   if (spawnTimer <= 0) {
