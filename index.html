@@ -705,7 +705,66 @@ function showToast(msg, color = "#6ee7c3") {
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => toastEl.style.opacity = 0, 1700);
 }
+let activeQuizPos = null;
 
+function openQuizForPos(index) {
+  activeQuizPos = index;
+  const target = POS_TARGETS[index];
+  const scene = (typeof scenes !== "undefined" && Array.isArray(scenes)) ? scenes[index] : null;
+
+  // Sesuaikan dengan ID modal/panel kuis yang sudah ada di HTML kamu
+  const quizBox = document.getElementById("quizModal") || document.getElementById("choicePanel");
+  const quizTitle = document.getElementById("quizTitle") || document.getElementById("phaseBadge");
+  const quizQuestion = document.getElementById("quizQuestion");
+
+  if (quizTitle) {
+    quizTitle.textContent = scene && scene.phase ? scene.phase : `POS ${index + 1} (${target}m)`;
+  }
+  if (quizQuestion && scene) {
+    quizQuestion.textContent = scene.title || scene.story || "Selesaikan kuis pos ini untuk lanjut.";
+  }
+  if (quizBox) {
+    quizBox.classList.remove("hidden");
+    quizBox.style.display = "block";
+  }
+}
+
+function closeQuizBox() {
+  const quizBox = document.getElementById("quizModal") || document.getElementById("choicePanel");
+  if (quizBox) {
+    quizBox.classList.add("hidden");
+    quizBox.style.display = "none";
+  }
+}
+
+function checkPosStop() {
+  if (waitingAtPos || posIndex >= POS_TARGETS.length) return;
+  const target = POS_TARGETS[posIndex];
+  if (dist >= target) {
+    dist = target;
+    speed = 0;
+    waitingAtPos = true;
+    openQuizForPos(posIndex);
+  }
+}
+
+function completePosQuiz({ correct = true } = {}) {
+  if (!waitingAtPos) return;
+  closeQuizBox();
+
+  if (!correct && typeof onFallOrFail === "function") {
+    onFallOrFail(20);
+    return;
+  }
+
+  waitingAtPos = false;
+  activeQuizPos = null;
+  posIndex += 1;
+
+  if (posIndex >= POS_TARGETS.length) {
+    finishGame({ win: true, reason: "Semua kuis Pos 1–4 (150–600m) selesai!" });
+  }
+}
 function addMember(offsetX = 0) {
   const idx = crowd.length;
   crowd.push({
